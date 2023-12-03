@@ -23,7 +23,12 @@
 
 void *mLibHandle = NULL;
 
-char *mLibName = "librockchip_mpp.z.so";
+#if defined(__arm64__) || defined(__aarch64__)
+char *mLibName = "/vendor/lib64/chipsetsdk/librockchip_mpp.z.so";
+#else
+char *mLibName = "/vendor/lib/chipsetsdk/librockchip_mpp.z.so";
+#endif
+
 RKMppApi *GetPacketApi(RKMppApi *pMppApi)
 {
     pMppApi->HdiMppPacketNew = (hdiMppPacketNew)dlsym(mLibHandle, "mpp_packet_new");

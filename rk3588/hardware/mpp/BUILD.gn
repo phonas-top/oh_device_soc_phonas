@@ -1,4 +1,4 @@
-# Copyright (C) 2021 HiHope Open Source Organization .
+# Copyright (C) 2023 AlgoIdeas <yu19881234@163.com>
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -16,6 +16,7 @@ import("//build/ohos/ndk/ndk.gni")
 
 ohos_prebuilt_shared_library("libmpp") {
   source = "lib64/librockchip_mpp.z.so"
+  innerapi_tags = [ "passthrough_indirect" ]
   install_images = [ chipset_base_dir ]
   part_name = "rockchip_products"
   install_enable = true

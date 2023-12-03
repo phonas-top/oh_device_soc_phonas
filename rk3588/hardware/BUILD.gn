@@ -21,6 +21,8 @@ group("hardware_group") {
     "gpu:mali-g610-ohos",
     "isp:isp",
     "mpp:mpp",
+    "codec:codec_oem_interface",
+    "omx_il:lib_omx",
     "rga:rga",
   ]
 }
