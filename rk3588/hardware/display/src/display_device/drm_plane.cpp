@@ -20,30 +20,30 @@ namespace OHOS {
 namespace HDI {
 namespace DISPLAY {
 struct PlaneTypeName planeTypeNames[] = {
-    // { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER0_WIN0, "Cluster0-win0" },
-    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER0_WIN1, "Cluster0-win1" },
-    // { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER1_WIN0, "Cluster1-win0" },
-    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER1_WIN1, "Cluster1-win1" },
+    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER0_MASK, "Cluster0-win0" },
+    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER0_MASK, "Cluster0-win1" },
+    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER1_MASK, "Cluster1-win0" },
+    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER1_MASK, "Cluster1-win1" },
 
-    // { DrmPlaneType::DRM_PLANE_TYPE_ESMART0_WIN0, "Esmart0-win0" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART0_WIN1, "Esmart0-win1" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART0_WIN2, "Esmart0-win2" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART0_WIN3, "Esmart0-win3" },
+    { DrmPlaneType::DRM_PLANE_TYPE_ESMART0_MASK, "Esmart0-win0" },
+    { DrmPlaneType::DRM_PLANE_TYPE_ESMART0_MASK, "Esmart0-win1" },
+    { DrmPlaneType::DRM_PLANE_TYPE_ESMART0_MASK, "Esmart0-win2" },
+    { DrmPlaneType::DRM_PLANE_TYPE_ESMART0_MASK, "Esmart0-win3" },
 
-    // { DrmPlaneType::DRM_PLANE_TYPE_ESMART1_WIN0, "Esmart1-win0" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART1_WIN1, "Esmart1-win1" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART1_WIN2, "Esmart1-win2" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART1_WIN3, "Esmart1-win3" },
+    { DrmPlaneType::DRM_PLANE_TYPE_ESMART1_MASK, "Esmart1-win0" },
+    { DrmPlaneType::DRM_PLANE_TYPE_ESMART1_MASK, "Esmart1-win1" },
+    { DrmPlaneType::DRM_PLANE_TYPE_ESMART1_MASK, "Esmart1-win2" },
+    { DrmPlaneType::DRM_PLANE_TYPE_ESMART1_MASK, "Esmart1-win3" },
 
-    // { DrmPlaneType::DRM_PLANE_TYPE_ESMART2_WIN0, "Esmart2-win0" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART2_WIN1, "Esmart2-win1" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART2_WIN2, "Esmart2-win2" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART2_WIN3, "Esmart2-win3" },
+    { DrmPlaneType::DRM_PLANE_TYPE_ESMART2_MASK, "Esmart2-win0" },
+    { DrmPlaneType::DRM_PLANE_TYPE_ESMART2_MASK, "Esmart2-win1" },
+    { DrmPlaneType::DRM_PLANE_TYPE_ESMART2_MASK, "Esmart2-win2" },
+    { DrmPlaneType::DRM_PLANE_TYPE_ESMART2_MASK, "Esmart2-win3" },
 
-    // { DrmPlaneType::DRM_PLANE_TYPE_ESMART3_WIN0, "Esmart3-win0" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART3_WIN1, "Esmart3-win1" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART3_WIN2, "Esmart3-win2" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART3_WIN3, "Esmart3-win3" },
+    { DrmPlaneType::DRM_PLANE_TYPE_ESMART3_MASK, "Esmart3-win0" },
+    { DrmPlaneType::DRM_PLANE_TYPE_ESMART3_MASK, "Esmart3-win1" },
+    { DrmPlaneType::DRM_PLANE_TYPE_ESMART3_MASK, "Esmart3-win2" },
+    { DrmPlaneType::DRM_PLANE_TYPE_ESMART3_MASK, "Esmart3-win3" },
 
     { DrmPlaneType::DRM_PLANE_TYPE_Unknown, "unknown" },
 };
