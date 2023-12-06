@@ -88,5 +88,5 @@ ohos_shared_library("libomxvpu_dec") {
 
   innerapi_tags = [ "passthrough_indirect" ]
   install_images = [ chipset_base_dir ]
-  part_name = "rockchip_products"
+  part_name = "rockchip_rk3588"
 }

@@ -60,7 +60,7 @@ ohos_shared_library("libdisplay_buffer_vdi_impl") {
   install_enable = true
   install_images = [ chipset_base_dir ]
   innerapi_tags = [ "chipsetsdk" ]
-  part_name = "broadcom_products"
+  part_name = "broadcom_bcm2711"
 }
 
 ohos_shared_library("libdisplay_buffer_vendor") {
@@ -99,7 +99,7 @@ ohos_shared_library("libdisplay_buffer_vendor") {
   install_enable = true
   install_images = [ chipset_base_dir ]
   innerapi_tags = [ "chipsetsdk" ]
-  part_name = "broadcom_products"
+  part_name = "broadcom_bcm2711"
 }
 
 group("display_composer_model") {
@@ -137,7 +137,7 @@ ohos_shared_library("libdisplay_composer_vdi_impl") {
 
   install_enable = true
   install_images = [ chipset_base_dir ]
-  part_name = "broadcom_products"
+  part_name = "broadcom_bcm2711"
 }
 
 ohos_shared_library("display_composer_vendor") {
@@ -199,7 +199,7 @@ ohos_shared_library("display_composer_vendor") {
 
   install_enable = true
   install_images = [ chipset_base_dir ]
-  part_name = "broadcom_products"
+  part_name = "broadcom_bcm2711"
 }
 
 ohos_shared_library("display_gfx") {
@@ -224,5 +224,5 @@ ohos_shared_library("display_gfx") {
 
   install_enable = true
   install_images = [ chipset_base_dir ]
-  part_name = "broadcom_products"
+  part_name = "broadcom_bcm2711"
 }

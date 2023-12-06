@@ -92,5 +92,5 @@ ohos_static_library("RkOMX_OSAL") {
     "hilog:libhilog",
     "init:libbegetutil",
   ]
-  part_name = "rockchip_products"
+  part_name = "rockchip_rk3588"
 }

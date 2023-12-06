@@ -44,5 +44,5 @@ ohos_shared_library("libjpeg_vdi_interface") {
   }
   defines = [ "LOG_TAG_IMAGE" ]
   install_images = [ chipset_base_dir ]
-  part_name = "rockchip_products"
+  part_name = "rockchip_rk3588"
 }

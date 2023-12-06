@@ -36,7 +36,7 @@ ohos_static_library("RkOMX_Basecomponent") {
 
   deps = [ "//device/soc/opc/rk3588/hardware/omx_il/osal:RkOMX_OSAL" ]
   external_deps = [ "c_utils:utils" ]
-  part_name = "rockchip_products"
+  part_name = "rockchip_rk3588"
 }
 
 ohos_shared_library("libRkOMX_Resourcemanager") {
@@ -60,5 +60,5 @@ ohos_shared_library("libRkOMX_Resourcemanager") {
   external_deps = [ "hilog:libhilog" ]
   innerapi_tags = [ "passthrough_indirect" ]
   install_images = [ chipset_base_dir ]
-  part_name = "rockchip_products"
+  part_name = "rockchip_rk3588"
 }

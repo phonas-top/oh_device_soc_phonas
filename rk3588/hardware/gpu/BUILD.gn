@@ -33,8 +33,7 @@ ohos_prebuilt_shared_library("mali-g610-ohos") {
   # relative_install_dir = "chipsetsdk"
   # revert
   install_images = [ system_base_dir ]
-  subsystem_name = "rockchip_products"
-  part_name = "rockchip_products"
+  part_name = "rockchip_rk3588"
   install_enable = true
   symlink_target_name = [
     "libEGL_impl.so",
@@ -51,7 +50,7 @@ ohos_prebuilt_shared_library("firmware") {
   source = "firmware/mali_csffw.bin"
   module_install_dir = "lib/firmware/"
   install_images = [ system_base_dir ]
-  subsystem_name = "rockchip_products"
-  part_name = "rockchip_products"
+  subsystem_name = "rockchip_rk3588"
+  part_name = "rockchip_rk3588"
   install_enable = true
 }

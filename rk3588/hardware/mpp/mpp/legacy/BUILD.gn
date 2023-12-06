@@ -69,12 +69,12 @@ ohos_source_set("rockchip_vpu_src") {
     "hdf_core:libhdf_utils",
     "hilog:libhilog",
   ]
-  part_name = "rockchip_products"
+  part_name = "rockchip_rk3588"
 }
 
 ohos_shared_library("librockchip_vpu") {
   deps = [ ":rockchip_vpu_src" ]
   innerapi_tags = [ "passthrough_indirect" ]
   install_images = [ chipset_base_dir ]
-  part_name = "rockchip_products"
+  part_name = "rockchip_rk3588"
 }

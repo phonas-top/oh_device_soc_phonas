@@ -29,7 +29,6 @@ ohos_shared_library("libcodec_oem_interface") {
   ]
 
   deps = [
-    "$hdf_uhdf_path/utils:libhdf_utils",
     "//device/soc/opc/rk3588/hardware/rga:librga",
   ]
 
@@ -50,13 +49,14 @@ ohos_shared_library("libcodec_oem_interface") {
       "graphic_chipsetsdk:buffer_handle",
       "hilog:libhilog",
       "ipc:ipc_single",
+      "hdf_core:libhdf_utils",
     ]
   } else {
     external_deps = [ "hilog:libhilog" ]
   }
 
   install_images = [ chipset_base_dir ]
-  part_name = "rockchip_products"
+  part_name = "rockchip_rk3588"
 }
 
 group("codec_oem_interface") {

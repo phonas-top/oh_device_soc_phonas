@@ -18,7 +18,7 @@ ohos_prebuilt_shared_library("libmpp") {
   source = "lib64/librockchip_mpp.z.so"
   innerapi_tags = [ "passthrough_indirect" ]
   install_images = [ chipset_base_dir ]
-  part_name = "rockchip_products"
+  part_name = "rockchip_rk3588"
   install_enable = true
 }
 

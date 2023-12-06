@@ -34,5 +34,5 @@ ohos_source_set("hdi_mpp") {
     "-Wno-int-conversion",
     "-Wno-macro-redefined",
   ]
-  part_name = "rockchip_products"
+  part_name = "rockchip_rk3588"
 }
