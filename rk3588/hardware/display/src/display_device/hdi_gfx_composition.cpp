@@ -89,22 +89,18 @@ bool HdiGfxComposition::CanHandle(HdiLayer &hdiLayer)
 
 bool HdiGfxComposition::UseCompositionClient(std::vector<HdiLayer *> &layers)
 {
+    int32_t layerCount = 0;
     bool hasCompositionClient = false;
 
     for (auto &layer : layers) {
         if (!CanHandle(*layer)) {
             continue;
         }
-        // if resolution > 1080p enabled GPU composition
-        HdiLayerBuffer *layerBuffer = layer->GetCurrentBuffer();
-        int32_t bufferW = layerBuffer->GetWight();
-        int32_t bufferH = layerBuffer->GetHeight();
-        if ((bufferW + bufferH) > 3000) {
-            hasCompositionClient = true;
-            break;
-        }
+        CompositionType type = layer->GetCompositionType();
+        layerCount += (type != COMPOSITION_VIDEO) && (type != COMPOSITION_CURSOR);
+        hasCompositionClient = hasCompositionClient || (type == COMPOSITION_CLIENT);
     }
-    return hasCompositionClient;
+    return hasCompositionClient || (layerCount > 4);
 }
 
 int32_t HdiGfxComposition::SetLayers(std::vector<HdiLayer *> &layers, HdiLayer &clientLayer)
@@ -197,6 +193,7 @@ int32_t HdiGfxComposition::ClearRect(HdiLayer &src, HdiLayer &dst)
     HdiLayerBuffer *dstBuffer = dst.GetCurrentBuffer();
     DISPLAY_CHK_RETURN((dstBuffer == nullptr), DISPLAY_FAILURE, DISPLAY_LOGE("can not get client layer buffer"));
     InitGfxSurface(dstSurface, *dstBuffer);
+    src.WaitAcquireFence();
     IRect rect = src.GetLayerDisplayRect();
     DISPLAY_CHK_RETURN(mGfxFuncs == nullptr, DISPLAY_FAILURE, DISPLAY_LOGE("Rect: mGfxFuncs is null"));
     return mGfxFuncs->FillRect(&dstSurface, &rect, 0, &opt);
@@ -207,6 +204,20 @@ int32_t HdiGfxComposition::Apply(bool modeSet)
     StartTrace(HITRACE_TAG_HDF, "HDI:DISP:Apply");
     int32_t ret;
     DISPLAY_LOGD("composer layers size %{public}zd", mCompLayers.size());
+
+    bool needClear = false;
+    for (uint32_t i = 0; i < mCompLayers.size(); i++) {
+        HdiLayer *layer = mCompLayers[i];
+        CompositionType compType = layer->GetCompositionType();
+        if (compType == COMPOSITION_DEVICE) {
+            needClear = true;
+            break;
+        }
+    }
+
+    if (needClear)
+        ClearRect(*mClientLayer, *mClientLayer);
+
     for (uint32_t i = 0; i < mCompLayers.size(); i++) {
         HdiLayer *layer = mCompLayers[i];
         CompositionType compType = layer->GetCompositionType();

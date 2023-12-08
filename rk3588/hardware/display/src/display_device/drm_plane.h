@@ -77,6 +77,7 @@ const std::string PROP_SRC_H_ID = "SRC_H";
 
 const std::string PROP_ASYNC_COMMIT_ID = "ASYNC_COMMIT";
 const std::string PROP_ZPOS_ID = "zpos";
+const std::string PROP_FEATURE_ID = "FEATURE";
 
 class DrmDevice;
 
@@ -134,6 +135,10 @@ public:
     uint32_t GetPropZposId() const
     {
         return mPropZposId;
+    }
+    uint32_t GetFeature() const
+    {
+        return mFeature;
     }
     uint32_t GetPropFenceInId() const
     {
@@ -201,6 +206,7 @@ private:
 
     uint32_t mPropAsync_CommitId = 0;
     uint32_t mPropZposId = 0;
+    uint32_t mFeature = 0;
 
     uint32_t mPipe = 0;
     uint32_t mType = 0;

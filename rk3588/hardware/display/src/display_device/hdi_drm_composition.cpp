@@ -150,9 +150,9 @@ int32_t HdiDrmComposition::ApplyPlane(HdiDrmLayer &layer,
         drmPlane.GetId(), drmPlane.GetPropAsyncCommitId(), 1);
     DISPLAY_CHK_RETURN((ret < 0), DISPLAY_FAILURE, DISPLAY_LOGE("set the AsyncCommitId fialed errno : %{public}d", errno));
 
-    ret = drmModeAtomicAddProperty(pset, drmPlane.GetId(), drmPlane.GetPropZposId(), layer.GetZorder() + 1);
+    ret = drmModeAtomicAddProperty(pset, drmPlane.GetId(), drmPlane.GetPropZposId(), layer.GetZorder());
     DISPLAY_LOGD("set the fb planeid %{public}d, GetPropZposId %{public}d, zpos %{public}d",
-        drmPlane.GetId(), drmPlane.GetPropZposId(), layer.GetZorder() + 1);
+        drmPlane.GetId(), drmPlane.GetPropZposId(), layer.GetZorder());
     DISPLAY_CHK_RETURN((ret < 0), DISPLAY_FAILURE, DISPLAY_LOGE("set the zpos fialed errno : %{public}d", errno));
 
     // set fb id
@@ -218,8 +218,7 @@ int32_t HdiDrmComposition::RemoveUnusePlane(drmModeAtomicReqPtr pset)
         auto &drmPlane = mPlanes[j];
         if ((static_cast<int>(drmPlane->GetWinType()) & mCrtc->GetPlaneMask()) &&  drmPlane->GetPipe() == 0) {
             DISPLAY_LOGD("no used plane %{public}s id %{public}d", drmPlane->GetName().c_str(), drmPlane->GetId());
-            // ret = drmModeAtomicAddProperty(pset, drmPlane->GetId(), drmPlane->GetPropFbId(), 0);
-            ret = drmModeAtomicAddProperty(pset, drmPlane->GetId(), drmPlane->GetPropZposId(), 0);
+            ret = drmModeAtomicAddProperty(pset, drmPlane->GetId(), drmPlane->GetPropFbId(), -1);
             drmPlane->UnBindPipe();
         }
     }
@@ -239,6 +238,14 @@ int32_t HdiDrmComposition::FindPlaneAndApply(drmModeAtomicReqPtr pset)
                     drmPlane->GetPipe(), mCrtc->GetPipe());
                 continue;
             }
+#ifdef ENABLE_AFBC
+            /* Check plane afbc */
+            if (!(static_cast<int>(drmPlane->GetFeature()) & 0x10)) {
+                continue;
+            }
+            DISPLAY_LOGD("use plane %{public}d Feature %{public}d ", drmPlane->GetId(),
+                drmPlane->GetFeature());
+#endif
             /* Check whether the plane belond to the crtc */
             if (!(static_cast<int>(drmPlane->GetWinType()) & mCrtc->GetPlaneMask())) {
                 continue;

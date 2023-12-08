@@ -25,6 +25,11 @@ struct PlaneTypeName planeTypeNames[] = {
     { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER1_MASK, "Cluster1-win0" },
     { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER1_MASK, "Cluster1-win1" },
 
+    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER2_MASK, "Cluster2-win0" },
+    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER2_MASK, "Cluster2-win1" },
+    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER3_MASK, "Cluster3-win0" },
+    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER3_MASK, "Cluster3-win1" },
+
     { DrmPlaneType::DRM_PLANE_TYPE_ESMART0_MASK, "Esmart0-win0" },
     { DrmPlaneType::DRM_PLANE_TYPE_ESMART0_MASK, "Esmart0-win1" },
     { DrmPlaneType::DRM_PLANE_TYPE_ESMART0_MASK, "Esmart0-win2" },
@@ -65,22 +70,22 @@ int DrmPlane::GetCrtcProp(DrmDevice &drmDevice)
     DrmProperty prop;
 
     ret = drmDevice.GetPlaneProperty(*this, PROP_CRTC_X_ID, prop);
-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get pane crtc_x prop id"));
+    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane crtc_x prop id"));
     mPropCrtc_xId = prop.propId;
     crtc_x = prop.value;
 
     ret = drmDevice.GetPlaneProperty(*this, PROP_CRTC_Y_ID, prop);
-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get pane crtc_y prop id"));
+    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane crtc_y prop id"));
     mPropCrtc_yId = prop.propId;
     crtc_y = prop.value;
 
     ret = drmDevice.GetPlaneProperty(*this, PROP_CRTC_W_ID, prop);
-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get pane crtc_w prop id"));
+    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane crtc_w prop id"));
     mPropCrtc_wId = prop.propId;
     crtc_w = prop.value;
 
     ret = drmDevice.GetPlaneProperty(*this, PROP_CRTC_H_ID, prop);
-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get pane crtc_h prop id"));
+    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane crtc_h prop id"));
     mPropCrtc_hId = prop.propId;
     crtc_h = prop.value;
 
@@ -97,22 +102,22 @@ int  DrmPlane::GetSrcProp(DrmDevice &drmDevice)
     DrmProperty prop;
 
     ret = drmDevice.GetPlaneProperty(*this, PROP_SRC_X_ID, prop);
-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get pane src_x prop id"));
+    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane src_x prop id"));
     mPropSrc_xId = prop.propId;
     src_x = prop.value;
 
     ret = drmDevice.GetPlaneProperty(*this, PROP_SRC_Y_ID, prop);
-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get pane src_y prop id"));
+    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane src_y prop id"));
     mPropSrc_yId = prop.propId;
     src_y = prop.value;
 
     ret = drmDevice.GetPlaneProperty(*this, PROP_SRC_W_ID, prop);
-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get pane src_w prop id"));
+    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane src_w prop id"));
     mPropSrc_wId = prop.propId;
     src_w = prop.value;
 
     ret = drmDevice.GetPlaneProperty(*this, PROP_SRC_H_ID, prop);
-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get pane src_h prop id"));
+    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane src_h prop id"));
     mPropSrc_hId = prop.propId;
     src_h = prop.value;
 
@@ -136,19 +141,23 @@ int32_t DrmPlane::Init(DrmDevice &drmDevice)
     DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane in fence prop id"));
     mPropFenceInId = prop.propId;
     ret = drmDevice.GetPlaneProperty(*this, PROP_CRTC_ID, prop);
-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get pane crtc prop id"));
+    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane crtc prop id"));
     mPropCrtcId = prop.propId;
 
     ret = drmDevice.GetPlaneProperty(*this, PROP_ASYNC_COMMIT_ID, prop);
-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get pane ASYNC_COMMIT prop id"));
+    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane ASYNC_COMMIT prop id"));
     mPropAsync_CommitId = prop.propId;
 
     ret = drmDevice.GetPlaneProperty(*this, PROP_ZPOS_ID, prop);
-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get pane crtc prop id"));
+    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane crtc prop id"));
     mPropZposId = prop.propId;
 
+    ret = drmDevice.GetPlaneProperty(*this, PROP_FEATURE_ID, prop);
+    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane Feature prop id"));
+    mFeature = prop.value;
+
     ret = drmDevice.GetPlaneProperty(*this, "NAME", prop);
-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get pane crtc prop id"));
+    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane crtc prop id"));
 
     for (int i = 0; i < static_cast<int>ARRAY_SIZE(planeTypeNames); i++) {
         uint32_t find_name = 0;
@@ -170,7 +179,7 @@ int32_t DrmPlane::Init(DrmDevice &drmDevice)
     }
 
     ret = drmDevice.GetPlaneProperty(*this, PROP_TYPE, prop);
-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get pane crtc prop id"));
+    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane crtc prop id"));
     switch (prop.value) {
         case DRM_PLANE_TYPE_OVERLAY:
         case DRM_PLANE_TYPE_PRIMARY:

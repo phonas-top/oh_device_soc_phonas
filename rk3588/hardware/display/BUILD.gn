@@ -13,6 +13,7 @@
 
 import("//build/ohos.gni")
 import("//drivers/hdf_core/adapter/uhdf2/uhdf.gni")
+import("//foundation/graphic/graphic_2d/graphic_config.gni")
 
 group("display_buffer_model") {
   deps = [
@@ -183,6 +184,11 @@ ohos_shared_library("display_composer_vendor") {
     "-Wno-error=#warnings",
     "-Wno-error=unused-const-variable",
   ]
+
+  if (graphic_2d_feature_enable_afbc) {
+    print("============enable afbc============")
+    cflags_cc += ["-DENABLE_AFBC"]
+  }
 
   external_deps = [
     "c_utils:utils",

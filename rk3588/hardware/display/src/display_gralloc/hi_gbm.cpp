@@ -31,6 +31,7 @@ namespace DISPLAY {
 #ifdef ROCKCHIP_CMA
 #define ROCKCHIP_BO_CONTIG (1 << 0)
 #endif
+#define ROCKCHIP_BO_DMA32 (1 << 5)
 
 using PlaneLayoutInfo = struct {
     uint32_t numPlanes;
@@ -133,7 +134,7 @@ struct gbm_bo *hdi_gbm_bo_create(struct gbm_device *gbm, uint32_t width, uint32_
     // init create_dumb
     dumb.height = ALIGN_UP(AdjustStrideFromFormat(format, height), HEIGHT_ALIGN);
     dumb.width = ALIGN_UP(width, WIDTH_ALIGN);
-    dumb.flags = 0;
+    dumb.flags = ROCKCHIP_BO_DMA32;
     dumb.bpp = fmtInfo->bitsPerPixel;
     ret = drmIoctl(gbm->fd, DRM_IOCTL_MODE_CREATE_DUMB, &dumb);
     DISPLAY_LOGD("fmt 0x%{public}x create dumb width: %{public}d  height: %{public}d bpp: %{public}u pitch"
