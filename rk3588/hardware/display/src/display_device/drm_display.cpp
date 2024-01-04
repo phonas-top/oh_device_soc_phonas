@@ -200,15 +200,15 @@ int32_t DrmDisplay::WaitForVBlank(uint64_t *ns)
     constexpr uint64_t nPerS = 1000000000;
     constexpr uint64_t nPerUS = 1000;
     drmVBlank vbl = {
-       .request.type = DRM_VBLANK_RELATIVE,
-       .request.sequence = 0,
-       .request.signal = 0,
+        .request.type = DRM_VBLANK_RELATIVE,
+        .request.sequence = 0,
+        .request.signal = 0,
     };
     DISPLAY_CHK_RETURN((ns == nullptr), DISPLAY_NULL_PTR, DISPLAY_LOGE("in ns is nullptr"));
     ret = drmWaitVBlank(mDrmDevice->GetDrmFd(), &vbl);
     DISPLAY_CHK_RETURN((ret != 0), DISPLAY_FAILURE, DISPLAY_LOGE("wait vblank failed errno %{public}d", errno));
     *ns = static_cast<uint64_t>(vbl.reply.tval_sec * nPerS + vbl.reply.tval_usec * nPerUS);
-    return DISPLAY_SUCCESS;    
+    return DISPLAY_SUCCESS;
 }
 
 bool DrmDisplay::IsConnected()

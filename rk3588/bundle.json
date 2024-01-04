@@ -21,7 +21,7 @@
           "init",
           "hitrace",
           "ipc",
-          "graphic_chipsetsdk",
+          "graphic_surface",
           "window_manager",
           "graphic_2d"
         ],

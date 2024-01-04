@@ -13,13 +13,14 @@
 import("//build/ohos.gni")
 import("//drivers/hdf_core/adapter/uhdf2/uhdf.gni")
 HARDWARE_PATH = "../../"
-ohos_shared_library("libjpeg_vdi_interface") {
+ohos_shared_library("libjpeg_vdi_impl") {
   include_dirs = [
     "include",
     "//drivers/hdf_core/interfaces/inner_api/osal/uhdf",
     "//drivers/hdf_core/interfaces/inner_api/utils",
     "//drivers/peripheral/codec/image/vdi",
     "//drivers/peripheral/codec/utils/include",
+    "//drivers/peripheral/display/buffer/hdi_service/include",
     "//drivers/peripheral/display/interfaces/include",
     "${HARDWARE_PATH}/codec/include",
     "${HARDWARE_PATH}/mpp/include",
@@ -31,12 +32,14 @@ ohos_shared_library("libjpeg_vdi_interface") {
     "${HARDWARE_PATH}/codec/src/hdi_mpp_mpi.c",
     "src/codec_jpeg_decoder.cpp",
     "src/codec_jpeg_helper.cpp",
+"src/codec_jpeg_impl.cpp",
     "src/codec_jpeg_interface.cpp",
   ]
   if (is_standard_system) {
     external_deps = [
       "c_utils:utils",
-      "graphic_chipsetsdk:buffer_handle",
+      "drivers_interface_display:display_buffer_idl_headers",
+      "graphic_surface:buffer_handle",
       "hilog:libhilog",
     ]
   } else {
