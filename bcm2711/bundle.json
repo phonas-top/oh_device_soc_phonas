@@ -19,7 +19,7 @@
           "drivers_interface_camera",
           "hitrace",
           "ipc",
-          "graphic_chipsetsdk",
+          "graphic_surface",
           "window_manager",
           "graphic_2d"
         ],

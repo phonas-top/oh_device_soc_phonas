@@ -19,10 +19,12 @@
 namespace OHOS {
 namespace HDI {
 namespace DISPLAY {
-#define HEIGHT_ALIGN 64U
-#define WIDTH_ALIGN 8U
+#define DIV_ROUND_UP(n, d) (((n) + (d)-1) / (d))
+#define ALIGN_UP(x, a) ((((x) + ((a)-1)) / (a)) * (a))
+const uint32_t HEIGHT_ALIGN = 64U;
+const uint32_t WIDTH_ALIGN = 8U;
 
-#define MAX_PLANES 3
+const uint32_t MAX_PLANES = 3U;
 
 struct gbm_device {
     int fd;

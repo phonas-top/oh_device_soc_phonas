@@ -188,8 +188,8 @@ static uint64_t ConvertUsageToGbm(uint64_t inUsage)
 static int32_t InitGbmDevice(const char *drmFile, GrallocManager *grallocManager)
 {
     DISPLAY_LOGD();
-    char path[PATH_MAX] = {0};
     if (grallocManager->gbmDevice == nullptr) {
+	    char path[PATH_MAX] = {0};
         if (realpath(drmFile, path) == nullptr) {
             DISPLAY_LOGE(" drm File : %{public}s is not a realpath, errno: %{public}s", drmFile, strerror(errno));
             return HDF_ERR_INVALID_PARAM;
@@ -299,32 +299,34 @@ int32_t GbmAllocMem(const AllocInfo *info, BufferHandle **buffer)
         hdi_gbm_bo_destroy(bo); \
         GRALLOC_UNLOCK());
 
+    errno_t eok = EOK;
     priBuffer = (PriBufferHandle *)malloc(sizeof(PriBufferHandle));
     if (priBuffer == nullptr) {
         DISPLAY_LOGE("bufferhandle malloc failed");
-        close(fd);
-        hdi_gbm_bo_destroy(bo);
-        GRALLOC_UNLOCK();
-        return HDF_FAILURE;
+        goto error;
     }
 
-    errno_t eok = memset_s(priBuffer, sizeof(PriBufferHandle), 0, sizeof(PriBufferHandle));
+    eok = memset_s(priBuffer, sizeof(PriBufferHandle), 0, sizeof(PriBufferHandle));
     if (eok != EOK) {
         DISPLAY_LOGE("memset_s failed");
-        close(fd);
-        hdi_gbm_bo_destroy(bo);
-        if (priBuffer != nullptr) {
-            free(priBuffer);
-        }
-        GRALLOC_UNLOCK();
-        return HDF_FAILURE;
+        goto error;
     }
+    DISPLAY_CHK_RETURN((eok != EOK), DISPLAY_PARAM_ERR, DISPLAY_LOGE("memset_s failed"); \
+        goto error);
 
     InitBufferHandle(bo, fd, info, priBuffer);
     *buffer = &priBuffer->hdl;
     hdi_gbm_bo_destroy(bo);
     GRALLOC_UNLOCK();
     return HDF_SUCCESS;
+error:
+    close(fd);
+    hdi_gbm_bo_destroy(bo);
+    if (priBuffer != nullptr) {
+        free(priBuffer);
+    }
+    GRALLOC_UNLOCK();
+    return HDF_FAILURE;
 }
 
 static void CloseBufferHandle(BufferHandle *handle)

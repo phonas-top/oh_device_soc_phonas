@@ -92,60 +92,52 @@ void InitGbmBo(struct gbm_bo *bo, const struct drm_mode_create_dumb *dumb)
     bo->handle = dumb->handle;
 }
 
-static uint32_t AlignUp(uint32_t x, uint32_t a)
-{
-    return ((((x) + ((a)-1)) / (a)) * (a));
-}
-
-static uint32_t DivRoundUp(uint32_t n, uint32_t d)
-{
-    return (((n) + (d)-1) / (d));
-}
-
 static uint32_t AdjustStrideFromFormat(uint32_t format, uint32_t height)
 {
+    uint32_t tmpHeight = height;
     const FormatInfo *fmtInfo = GetFormatInfo(format);
-    uint32_t adjustheight = height;
     if ((fmtInfo != nullptr) && (fmtInfo->planes != nullptr)) {
         uint32_t sum = fmtInfo->planes->radio[0];
         for (uint32_t i = 1; (i < fmtInfo->planes->numPlanes) && (i < MAX_PLANES); i++) {
             sum += fmtInfo->planes->radio[i];
         }
         if (sum > 0) {
-            adjustheight = DivRoundUp((height * sum), fmtInfo->planes->radio[0]);
+            tmpHeight = DIV_ROUND_UP((height * sum), fmtInfo->planes->radio[0]);
         }
-        DISPLAY_LOGD("height adjust to : %{public}d", adjustheight);
+        DISPLAY_LOGD("height adjust to : %{public}d", tmpHeight);
     }
-    return adjustheight;
+    return tmpHeight;
 }
 
-struct gbm_bo *hdi_gbm_bo_create(struct gbm_device *gbm, uint32_t width, uint32_t height,
-    uint32_t format, uint32_t usage)
+struct gbm_bo *hdi_gbm_bo_create(struct gbm_device *gbm, uint32_t width, uint32_t height, uint32_t format,
+    uint32_t usage)
 {
+    DISPLAY_UNUSED(usage);
     int ret;
-    struct gbm_bo *bo = nullptr;
+    struct gbm_bo *bo;
     struct drm_mode_create_dumb dumb = { 0 };
     const FormatInfo *fmtInfo = GetFormatInfo(format);
-    DISPLAY_CHK_RETURN((fmtInfo == nullptr), NULL, DISPLAY_LOGE("formt: 0x%{public}x can not get layout info", format));
+    DISPLAY_CHK_RETURN((fmtInfo == nullptr), nullptr,
+        DISPLAY_LOGE("formt: 0x%{public}x can not get layout info", format));
     bo = (struct gbm_bo *)calloc(1, sizeof(struct gbm_bo));
-    DISPLAY_CHK_RETURN((bo == nullptr), nullptr, DISPLAY_LOGE("gbm bo create fialed no memery %{public}d", usage));
+    DISPLAY_CHK_RETURN((bo == nullptr), nullptr, DISPLAY_LOGE("gbm bo create fialed no memery"));
     (void)memset_s(bo, sizeof(struct gbm_bo), 0, sizeof(struct gbm_bo));
     bo->width = width;
     bo->height = height;
     bo->gbm = gbm;
     bo->format = format;
     // init create_dumb
-    dumb.height = AlignUp(AdjustStrideFromFormat(format, height), HEIGHT_ALIGN);
-    dumb.width = AlignUp(width, WIDTH_ALIGN);
+    dumb.height = ALIGN_UP(AdjustStrideFromFormat(format, height), HEIGHT_ALIGN);
+    dumb.width = ALIGN_UP(width, WIDTH_ALIGN);
     dumb.flags = 0;
     dumb.bpp = fmtInfo->bitsPerPixel;
     ret = drmIoctl(gbm->fd, DRM_IOCTL_MODE_CREATE_DUMB, &dumb);
-    DISPLAY_LOGI("fmt 0x%{public}x create dumb width: %{public}d  height: %{public}d bpp: %{public}u pitch %{public}d "
-        "size %{public}llu",
+    DISPLAY_LOGD("fmt 0x%{public}x create dumb width: %{public}d  height: %{public}d bpp: %{public}u pitch"
+        "%{public}d size %{public}llu",
         format, dumb.width, dumb.height, dumb.bpp, dumb.pitch, dumb.size);
     DISPLAY_CHK_RETURN((ret != 0), nullptr, DISPLAY_LOGE("DRM_IOCTL_MODE_CREATE_DUMB failed errno %{public}d", errno));
     InitGbmBo(bo, &dumb);
-    DISPLAY_LOGI(
+    DISPLAY_LOGD(
         "fmt 0x%{public}x create dumb width: %{public}d  height: %{public}d  stride %{public}d size %{public}u", format,
         bo->width, bo->height, bo->stride, bo->size);
     return bo;
@@ -153,8 +145,7 @@ struct gbm_bo *hdi_gbm_bo_create(struct gbm_device *gbm, uint32_t width, uint32_
 
 struct gbm_device *hdi_gbm_create_device(int fd)
 {
-    struct gbm_device *gbm;
-    gbm = (struct gbm_device *)calloc(1, sizeof(struct gbm_device));
+    struct gbm_device *gbm = (struct gbm_device *)calloc(1, sizeof(struct gbm_device));
     DISPLAY_CHK_RETURN((gbm == nullptr), nullptr, DISPLAY_LOGE("memory calloc failed"));
     gbm->fd = fd;
     return gbm;
@@ -203,9 +194,8 @@ void hdi_gbm_bo_destroy(struct gbm_bo *bo)
 int hdi_gbm_bo_get_fd(struct gbm_bo *bo)
 {
     int fd;
-	int ret;
-    ret = drmPrimeHandleToFD(bo->gbm->fd, bo->handle, DRM_CLOEXEC | DRM_RDWR, &fd);
-    DISPLAY_CHK_RETURN((ret), -1, \
+    int ret = drmPrimeHandleToFD(bo->gbm->fd, bo->handle, DRM_CLOEXEC | DRM_RDWR, &fd);
+    DISPLAY_CHK_RETURN((ret), -1,
         DISPLAY_LOGE("drmPrimeHandleToFD  failed ret: %{public}d  errno: %{public}d", ret, errno));
     return fd;
 }

@@ -91,15 +91,15 @@ int32_t DisplayComposerVdiImpl::SetDisplayPowerStatus(uint32_t devId, DispPowerS
 
 int32_t DisplayComposerVdiImpl::GetDisplayBacklight(uint32_t devId, uint32_t& level)
 {
-    // int32_t ec = HdiSession::GetInstance().CallDisplayFunction(devId, &HdiDisplay::GetDisplayBacklight, &level);
-    // DISPLAY_CHK_RETURN(ec != DISPLAY_SUCCESS, HDF_FAILURE, DISPLAY_LOGE("failed, ec=%{public}d", ec));
+    int32_t ec = HdiSession::GetInstance().CallDisplayFunction(devId, &HdiDisplay::GetDisplayBacklight, &level);
+    DISPLAY_CHK_RETURN(ec != DISPLAY_SUCCESS, HDF_FAILURE, DISPLAY_LOGE("failed, ec=%{public}d", ec));
     return HDF_SUCCESS;
 }
 
 int32_t DisplayComposerVdiImpl::SetDisplayBacklight(uint32_t devId, uint32_t level)
 {
-    // int32_t ec = HdiSession::GetInstance().CallDisplayFunction(devId, &HdiDisplay::SetDisplayBacklight, level);
-    // DISPLAY_CHK_RETURN(ec != DISPLAY_SUCCESS, HDF_FAILURE, DISPLAY_LOGE("failed, ec=%{public}d", ec));
+    int32_t ec = HdiSession::GetInstance().CallDisplayFunction(devId, &HdiDisplay::SetDisplayBacklight, level);
+    DISPLAY_CHK_RETURN(ec != DISPLAY_SUCCESS, HDF_FAILURE, DISPLAY_LOGE("failed, ec=%{public}d", ec));
     return HDF_SUCCESS;
 }
 
@@ -324,6 +324,18 @@ int32_t DisplayComposerVdiImpl::SetLayerColor(uint32_t devId, uint32_t layerId, 
     DISPLAY_LOGE("%s layerColor: r=%{public}d, g=%{public}d, b=%{public}d, a=%{public}d",
         __func__, layerColor.r, layerColor.g, layerColor.b, layerColor.a);
     DISPLAY_LOGE("%s is not supported", __func__);
+    return HDF_ERR_NOT_SUPPORT;
+}
+
+int32_t GetDumpInfo(std::string& result)
+{
+    DISPLAY_LOGI("%s is not supported", __func__);
+    return HDF_ERR_NOT_SUPPORT;
+}
+
+int32_t UpdateConfig(std::string& result)
+{
+    DISPLAY_LOGI("%s is not supported", __func__);
     return HDF_ERR_NOT_SUPPORT;
 }
 
