@@ -24,7 +24,7 @@ ohos_prebuilt_shared_library("libmpp") {
 
 group("mpp") {
   deps = [ 
-    # ":libmpp",
-    "mpp-dev/mpp:rockchip_mpp",
+    ":libmpp",
+    # "mpp-dev/mpp:rockchip_mpp",
   ]
 }

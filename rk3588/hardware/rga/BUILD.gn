@@ -24,7 +24,7 @@ ohos_prebuilt_shared_library("librga") {
 
 group("rga") {
   deps = [
-    # ":librga",
-    "librga:librga",
+    ":librga",
+    # "librga:librga",
   ]
 }
