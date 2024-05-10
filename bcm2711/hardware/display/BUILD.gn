@@ -202,7 +202,7 @@ ohos_shared_library("display_composer_vendor") {
 }
 
 ohos_shared_library("display_gfx") {
-  sources = [ "src/display_gfx/display_gfx.c" ]
+  sources = [ "src/display_gfx/display_gfx.cpp" ]
   include_dirs = [
     "include",
     "//base/hiviewdfx/interfaces/innerkits/libhilog/include",
@@ -210,7 +210,8 @@ ohos_shared_library("display_gfx") {
     "//drivers/peripheral/display/interfaces/include",
     "//drivers/peripheral/display/utils/include",
     "//drivers/peripheral/base",
-    "//foundation/graphic/standard/utils/include",
+    "//drivers/interface/display/composer/hdifd_parcelable",
+    
   ]
   output_name = "display_gfx"
   cflags = [ "-Wno-macro-redefined" ]
@@ -219,6 +220,8 @@ ohos_shared_library("display_gfx") {
     "c_utils:utils",
     "hdf_core:libhdf_utils",
     "hilog:libhilog",
+    "drivers_interface_display:display_buffer_idl_headers",
+    "drivers_interface_display:display_composer_idl_headers",
   ]
 
   install_enable = true
