@@ -18,7 +18,6 @@
 #include <dlfcn.h>
 #include <cerrno>
 #include "display_common.h"
-#include "display_gfx.h"
 #include "hitrace_meter.h"
 #include "display_buffer_vdi_impl.h"
 #include "v1_0/display_composer_type.h"

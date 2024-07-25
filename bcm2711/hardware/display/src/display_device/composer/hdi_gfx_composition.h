@@ -15,7 +15,7 @@
 
 #ifndef HDI_GFX_COMPOSITION_H
 #define HDI_GFX_COMPOSITION_H
-#include "display_gfx.h"
+#include "display_gfx_private.h"
 #include "hdi_composer.h"
 namespace OHOS {
 namespace HDI {

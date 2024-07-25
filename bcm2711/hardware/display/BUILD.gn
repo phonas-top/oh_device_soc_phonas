@@ -1,4 +1,4 @@
-# Copyright (c) 2023 Diemit <598757652@qq.com>
+# Copyright (c) 2024 Diemit <598757652@qq.com>
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -65,9 +65,10 @@ ohos_shared_library("libdisplay_buffer_vdi_impl") {
 
 ohos_shared_library("libdisplay_buffer_vendor") {
   sources = [ 
-      "src/display_gralloc/display_gralloc_gbm.cpp",
-      "src/display_gralloc/hi_gbm.cpp"
-    ]
+      "src/display_gralloc/allocator.cpp",
+      "src/display_gralloc/allocator_manager.cpp",
+      "src/display_gralloc/drm_allocator.cpp",
+  ]
 
   include_dirs = [
     "include",
@@ -94,6 +95,7 @@ ohos_shared_library("libdisplay_buffer_vendor") {
     "drivers_interface_display:display_composer_idl_headers",
     "hdf_core:libhdf_utils",
     "hilog:libhilog",
+    "memory_utils:libdmabufheap",
   ]
 
   install_enable = true
@@ -210,7 +212,6 @@ ohos_shared_library("display_gfx") {
     "//drivers/peripheral/display/interfaces/include",
     "//drivers/peripheral/display/utils/include",
     "//drivers/peripheral/base",
-    "//drivers/interface/display/composer/hdifd_parcelable",
     
   ]
   output_name = "display_gfx"
@@ -220,8 +221,6 @@ ohos_shared_library("display_gfx") {
     "c_utils:utils",
     "hdf_core:libhdf_utils",
     "hilog:libhilog",
-    "drivers_interface_display:display_buffer_idl_headers",
-    "drivers_interface_display:display_composer_idl_headers",
   ]
 
   install_enable = true

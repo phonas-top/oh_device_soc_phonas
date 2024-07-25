@@ -205,7 +205,7 @@ ohos_shared_library("display_composer_vendor") {
 }
 
 ohos_shared_library("display_gfx") {
-  sources = [ "src/display_gfx/display_gfx.c" ]
+  sources = [ "src/display_gfx/display_gfx.cpp" ]
   include_dirs = [
     "include",
     "//base/hiviewdfx/interfaces/innerkits/libhilog/include",

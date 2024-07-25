@@ -16,7 +16,8 @@
 #include "display_buffer_vdi_impl.h"
 #include "cinttypes"
 #include "display_common.h"
-#include "display_gralloc_gbm.h"
+#include "allocator.h"
+#include "allocator_manager.h"
 #include "hdf_base.h"
 #include "v1_0/display_composer_type.h"
 
@@ -27,51 +28,45 @@ using namespace OHOS::HDI::Display::Composer::V1_0;
 
 DisplayBufferVdiImpl::DisplayBufferVdiImpl()
 {
-#ifdef GRALLOC_GBM_SUPPORT
-    int ret = GbmGrallocInitialize();
+    int ret = AllocatorManager::GetInstance().Init();
     if (ret != HDF_SUCCESS) {
         DISPLAY_LOGE("gbm construct failed");
     }
-#endif
 }
 
 DisplayBufferVdiImpl::~DisplayBufferVdiImpl()
 {
-#ifdef GRALLOC_GBM_SUPPORT
-    if (GbmGrallocUninitialize() != HDF_SUCCESS) {
-        DISPLAY_LOGE("gbm distruct failed");
-    }
-#endif
+    AllocatorManager::GetInstance().DeInit();
 }
 
 int32_t DisplayBufferVdiImpl::AllocMem(const AllocInfo& info, BufferHandle*& handle) const
 {
-    return GbmAllocMem(&info, &handle);
+    return AllocatorManager::GetInstance().GetAllocator(info.usage)->AllocMem(info, &handle);
 }
 
 void DisplayBufferVdiImpl::FreeMem(const BufferHandle& handle) const
 {
-    GbmFreeMem(const_cast<BufferHandle *>(&handle));
+    AllocatorManager::GetInstance().GetAllocator(handle.usage)->FreeMem(const_cast<BufferHandle *>(&handle));
 }
 
 void* DisplayBufferVdiImpl::Mmap(const BufferHandle& handle) const
 {
-    return GbmMmap(const_cast<BufferHandle *>(&handle));
+    return AllocatorManager::GetInstance().GetAllocator(handle.usage)->Mmap(const_cast<BufferHandle *>(&handle));
 }
 
 int32_t DisplayBufferVdiImpl::Unmap(const BufferHandle& handle) const
 {
-    return GbmUnmap(const_cast<BufferHandle *>(&handle));
+    return AllocatorManager::GetInstance().GetAllocator(handle.usage)->Unmap(const_cast<BufferHandle *>(&handle));
 }
 
 int32_t DisplayBufferVdiImpl::FlushCache(const BufferHandle& handle) const
 {
-    return GbmFlushCache(const_cast<BufferHandle *>(&handle));
+    return AllocatorManager::GetInstance().GetAllocator(handle.usage)->FlushCache(const_cast<BufferHandle *>(&handle));
 }
 
 int32_t DisplayBufferVdiImpl::InvalidateCache(const BufferHandle& handle) const
 {
-    return GbmInvalidateCache(const_cast<BufferHandle *>(&handle));
+    return AllocatorManager::GetInstance().GetAllocator(handle.usage)->InvalidateCache(const_cast<BufferHandle *>(&handle));
 }
 
 int32_t DisplayBufferVdiImpl::IsSupportedAlloc(const std::vector<VerifyAllocInfo>& infos,

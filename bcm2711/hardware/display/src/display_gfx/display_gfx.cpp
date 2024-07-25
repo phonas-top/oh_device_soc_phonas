@@ -19,11 +19,6 @@
 #include "display_common.h"
 #include "securec.h"
 #include "display_gfx.h"
-#include "v1_0/display_composer_type.h"
-namespace OHOS {
-namespace HDI {
-namespace DISPLAY {
-using namespace OHOS::HDI::Display::Composer::V1_0;
 
 int32_t GfxInitialize(GfxFuncs **funcs)
 {
@@ -39,6 +34,3 @@ int32_t GfxUninitialize(GfxFuncs *funcs)
     DISPLAY_LOGI("%{public}s: gfx uninitialize success", __func__);
     return DISPLAY_SUCCESS;
 }
-} // namespace DISPLAY
-} // namespace HDI
-} // namespace OHOS

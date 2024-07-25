@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef DISPLAY_GFX_H
-#define DISPLAY_GFX_H
+#ifndef DISPLAY_GFX_INTERNAL_H
+#define DISPLAY_GFX_INTERNAL_H
 #include "v1_0/display_composer_type.h"
 
 namespace OHOS {
