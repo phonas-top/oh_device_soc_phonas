@@ -1,11 +1,10 @@
 /*
- * Copyright 2020 Rockchip Electronics Co. LTD
- *
+ * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -17,8 +16,8 @@
 #ifndef __MPP_SERVICE_H__
 #define __MPP_SERVICE_H__
 
-#include "rk_type.h"
 #include <asm/ioctl.h>
+#include "rk_type.h"
 
 /* Use 'v' as magic number */
 #define MPP_IOC_MAGIC                       'v'
@@ -26,9 +25,9 @@
 #define MAX_REQ_NUM                         16
 
 #if __SIZEOF_POINTER__ == 4
-#define REQ_DATA_PTR(ptr) ((RK_U32)ptr)
+#define REQ_DATA_PTR(ptr) ((RK_U32)(ptr))
 #elif __SIZEOF_POINTER__ == 8
-#define REQ_DATA_PTR(ptr) ((RK_U64)ptr)
+#define REQ_DATA_PTR(ptr) ((RK_U64)(ptr))
 #endif
 
 /* define flags for mpp_request */
@@ -80,7 +79,6 @@ typedef enum MppServiceCmdType_e {
 
     MPP_CMD_POLL_BASE               = 0x300,
     MPP_CMD_POLL_HW_FINISH          = MPP_CMD_POLL_BASE + 0,
-    MPP_CMD_POLL_HW_IRQ             = MPP_CMD_POLL_BASE + 1,
     MPP_CMD_POLL_BUTT,
 
     MPP_CMD_CONTROL_BASE            = 0x400,
@@ -110,12 +108,6 @@ typedef struct MppServiceCmdCap_t {
     RK_U32 poll_cmd;
     RK_U32 ctrl_cmd;
 } MppServiceCmdCap;
-
-typedef struct MppDevBatCmd_t {
-    RK_U64 flag;
-    RK_S32 client;
-    RK_S32 ret;
-} MppDevBatCmd;
 
 #ifdef  __cplusplus
 extern "C" {

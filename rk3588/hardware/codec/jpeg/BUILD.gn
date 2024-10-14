@@ -32,13 +32,14 @@ ohos_shared_library("libjpeg_vdi_impl") {
     "${HARDWARE_PATH}/codec/src/hdi_mpp_mpi.c",
     "src/codec_jpeg_decoder.cpp",
     "src/codec_jpeg_helper.cpp",
-"src/codec_jpeg_impl.cpp",
+    "src/codec_jpeg_impl.cpp",
     "src/codec_jpeg_interface.cpp",
   ]
   if (is_standard_system) {
     external_deps = [
       "c_utils:utils",
       "drivers_interface_display:display_buffer_idl_headers",
+      "drivers_interface_display:display_buffer_idl_headers_1.2",
       "graphic_surface:buffer_handle",
       "hilog:libhilog",
     ]

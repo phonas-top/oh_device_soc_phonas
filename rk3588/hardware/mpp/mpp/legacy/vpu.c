@@ -22,7 +22,6 @@
 #include <fcntl.h>
 #include <errno.h>
 #include <string.h>
-#include <unistd.h>
 #include "hdf_log.h"
 #include "rk_mpi.h"
 #include "securec.h"

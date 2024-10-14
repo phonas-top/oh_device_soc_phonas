@@ -1,11 +1,10 @@
 /*
- * Copyright 2017 Rockchip Electronics Co. LTD
- *
+ * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -19,17 +18,16 @@
 
 #include "mpp_list.h"
 
-class MppQueue: public mpp_list
-{
-private:
-    sem_t mQueuePending;
-    int mFlushFlag;
+class MppQueue : public mpp_list {
 public:
     MppQueue(node_destructor func);
     ~MppQueue();
     RK_S32 push(void *data, RK_S32 size);
     RK_S32 pull(void *data, RK_S32 size);
     RK_S32 flush();
+private:
+    sem_t mQueuePending;
+    int mFlushFlag;
 };
 
 #endif

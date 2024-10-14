@@ -1,11 +1,10 @@
 /*
- * Copyright 2015 Rockchip Electronics Co. LTD
- *
+ * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -148,49 +147,6 @@
  *   +----------deinit---------->                 |                       |
  *   +                          +                 +                       +
  */
-
-/*
- * encoder query interface is only for debug usage
- */
-#define MPP_ENC_QUERY_STATUS        (0x00000001)
-#define MPP_ENC_QUERY_WAIT          (0x00000002)
-#define MPP_ENC_QUERY_FPS           (0x00000004)
-#define MPP_ENC_QUERY_BPS           (0x00000008)
-#define MPP_ENC_QUERY_ENC_IN_FRM    (0x00000010)
-#define MPP_ENC_QUERY_ENC_WORK      (0x00000020)
-#define MPP_ENC_QUERY_ENC_OUT_PKT   (0x00000040)
-
-#define MPP_ENC_QUERY_ALL           (MPP_ENC_QUERY_STATUS       | \
-                                     MPP_ENC_QUERY_WAIT         | \
-                                     MPP_ENC_QUERY_FPS          | \
-                                     MPP_ENC_QUERY_BPS          | \
-                                     MPP_ENC_QUERY_ENC_IN_FRM   | \
-                                     MPP_ENC_QUERY_ENC_WORK     | \
-                                     MPP_ENC_QUERY_ENC_OUT_PKT)
-
-typedef struct MppEncQueryCfg_t {
-    /*
-     * 32 bit query flag for query data check
-     * Each bit represent a query data switch.
-     * bit 0 - for querying encoder runtime status
-     * bit 1 - for querying encoder runtime waiting status
-     * bit 2 - for querying encoder realtime encode fps
-     * bit 3 - for querying encoder realtime output bps
-     * bit 4 - for querying encoder input frame count
-     * bit 5 - for querying encoder start hardware times
-     * bit 6 - for querying encoder output packet count
-     */
-    RK_U32      query_flag;
-
-    /* 64 bit query data output */
-    RK_U32      rt_status;
-    RK_U32      rt_wait;
-    RK_U32      rt_fps;
-    RK_U32      rt_bps;
-    RK_U32      enc_in_frm_cnt;
-    RK_U32      enc_hw_run_cnt;
-    RK_U32      enc_out_pkt_cnt;
-} MppEncQueryCfg;
 
 /*
  * base working mode parameter
@@ -417,9 +373,6 @@ typedef enum MppEncHwCfgChange_e {
     MPP_ENC_HW_CFG_CHANGE_AQ_THRD_P     = (1 << 3),
     MPP_ENC_HW_CFG_CHANGE_AQ_STEP_I     = (1 << 4),
     MPP_ENC_HW_CFG_CHANGE_AQ_STEP_P     = (1 << 5),
-    MPP_ENC_HW_CFG_CHANGE_MB_RC         = (1 << 6),
-    MPP_ENC_HW_CFG_CHANGE_CU_MODE_BIAS  = (1 << 8),
-    MPP_ENC_HW_CFG_CHANGE_CU_SKIP_BIAS  = (1 << 9),
     MPP_ENC_HW_CFG_CHANGE_ALL           = (0xFFFFFFFF),
 } MppEncHwCfgChange;
 
@@ -439,38 +392,6 @@ typedef struct MppEncHwCfg_t {
     RK_U32                  aq_thrd_p[16];
     RK_S32                  aq_step_i[16];
     RK_S32                  aq_step_p[16];
-
-    /* vepu1/2 */
-    RK_S32                  mb_rc_disable;
-
-    /* vepu580 */
-    RK_S32                  extra_buf;
-
-    /*
-     * block mode decision bias config
-     * 0 - intra32x32
-     * 1 - intra16x16
-     * 2 - intra8x8
-     * 3 - intra4x4
-     * 4 - inter64x64
-     * 5 - inter32x32
-     * 6 - inter16x16
-     * 7 - inter8x8
-     * value range 0 ~ 15, default : 8
-     * If the value is smaller then encoder will be more likely to encode corresponding block mode.
-     */
-    RK_S32                  mode_bias[8];
-
-    /*
-     * skip mode bias config
-     * skip_bias_en - enable flag for skip bias config
-     * skip_sad     - sad threshold for skip / non-skip
-     * skip_bias    - tendency for skip, value range 0 ~ 15, default : 8
-     *                If the value is smaller then encoder will be more likely to encode skip block.
-     */
-    RK_S32                  skip_bias_en;
-    RK_S32                  skip_sad;
-    RK_S32                  skip_bias;
 } MppEncHwCfg;
 
 /*
@@ -560,9 +481,6 @@ typedef struct MppEncPrepCfg_t {
      */
     RK_S32              mirroring;
 
-    /*
-     * TODO:
-     */
     RK_S32              denoise;
 
     MppEncPrepSharpenCfg sharpen;
@@ -836,7 +754,7 @@ typedef struct MppEncH265RoiCfg_t {
      */
     RK_S32              num;
 
-    /* delat qp using in roi region*/
+    /* delat qp using in roi region */
     RK_U32              delta_qp;
 
     /* roi region */
@@ -919,10 +837,10 @@ typedef enum MppEncH265CfgChange_e {
 } MppEncH265CfgChange;
 
 typedef struct MppEncH265SliceCfg_t {
-    /* default value: 0, means no slice split*/
+    /* default value: 0, means no slice split */
     RK_U32  split_enable;
 
-    /* 0: by bits number; 1: by lcu line number*/
+    /* 0: by bits number; 1: by lcu line number */
     RK_U32  split_mode;
 
     /*
@@ -930,28 +848,25 @@ typedef struct MppEncH265SliceCfg_t {
      * when splitmode is 1, this value presents lcu line number
      */
     RK_U32  slice_size;
-    RK_U32  slice_out;
     RK_U32  loop_filter_across_slices_enabled_flag;
 } MppEncH265SliceCfg;
 
 typedef struct MppEncH265CuCfg_t {
-    RK_U32  cu32x32_en;                             /*default: 1 */
-    RK_U32  cu16x16_en;                             /*default: 1 */
-    RK_U32  cu8x8_en;                               /*default: 1 */
-    RK_U32  cu4x4_en;                               /*default: 1 */
+    RK_U32  cu32x32_en;                             /* default: 1 */
+    RK_U32  cu16x16_en;                             /* default: 1 */
+    RK_U32  cu8x8_en;                               /* default: 1 */
+    RK_U32  cu4x4_en;                               /* default: 1 */
 
     // intra pred
-    RK_U32  constrained_intra_pred_flag;            /*default: 0 */
-    RK_U32  strong_intra_smoothing_enabled_flag;    /*INTRA_SMOOTH*/
-    RK_U32  pcm_enabled_flag;                       /*default: 0, enable ipcm*/
+    RK_U32  constrained_intra_pred_flag;            /* default: 0 */
+    RK_U32  strong_intra_smoothing_enabled_flag;    /* INTRA_SMOOTH */
+    RK_U32  pcm_enabled_flag;                       /* default: 0, enable ipcm */
     RK_U32  pcm_loop_filter_disabled_flag;
-
 } MppEncH265CuCfg;
 
 typedef struct MppEncH265RefCfg_t {
-    RK_U32  num_lt_ref_pic;                         /*default: 0*/
+    RK_U32  num_lt_ref_pic;                         /* default: 0 */
 } MppEncH265RefCfg;
-
 
 typedef struct MppEncH265DblkCfg_t {
     RK_U32  slice_deblocking_filter_disabled_flag;  /* default value: 0. {0,1} */
@@ -960,8 +875,8 @@ typedef struct MppEncH265DblkCfg_t {
 } MppEncH265DblkCfg_t;
 
 typedef struct MppEncH265SaoCfg_t {
-    RK_U32  slice_sao_luma_disable;
-    RK_U32  slice_sao_chroma_disable;
+    RK_U32  slice_sao_luma_flag;
+    RK_U32  slice_sao_chroma_flag;
 } MppEncH265SaoCfg;
 
 typedef struct MppEncH265TransCfg_t {
@@ -1123,7 +1038,6 @@ typedef enum MppEncSliceSplit_e {
     /* change on quant parameter */
     MPP_ENC_SPLIT_CFG_CHANGE_MODE           = (1 << 0),
     MPP_ENC_SPLIT_CFG_CHANGE_ARG            = (1 << 1),
-    MPP_ENC_SPLIT_CFG_CHANGE_OUTPUT         = (1 << 2),
     MPP_ENC_SPLIT_CFG_CHANGE_ALL            = (0xFFFFFFFF),
 } MppEncSliceSplitChange;
 
@@ -1132,11 +1046,6 @@ typedef enum MppEncSplitMode_e {
     MPP_ENC_SPLIT_BY_BYTE,
     MPP_ENC_SPLIT_BY_CTU,
 } MppEncSplitMode;
-
-typedef enum MppEncSplitOutMode_e {
-    MPP_ENC_SPLIT_OUT_LOWDELAY              = (1 << 0),
-    MPP_ENC_SPLIT_OUT_SEGMENT               = (1 << 1),
-} MppEncSplitOutMode;
 
 typedef struct MppEncSliceSplit_t {
     RK_U32  change;
@@ -1159,16 +1068,6 @@ typedef struct MppEncSliceSplit_t {
      * for each slice.
      */
     RK_U32  split_arg;
-
-    /*
-     * slice split output mode
-     *
-     * MPP_ENC_SPLIT_OUT_LOWDELAY
-     * - When enabled encoder will lowdelay output each slice in a single packet
-     * MPP_ENC_SPLIT_OUT_SEGMENT
-     * - When enabled encoder will packet with segment info for each slice
-     */
-    RK_U32  split_out;
 } MppEncSliceSplit;
 
 /**
@@ -1199,25 +1098,6 @@ typedef struct MppEncROICfg_t {
     MppEncROIRegion     *regions;      /**< ROI parameters */
 } MppEncROICfg;
 
-/**
- * @brief Mpp ROI parameter for vepu54x / vepu58x
- * @note  These encoders have more complex roi configure structure.
- *        User need to generate roi structure data for different soc.
- *        And send buffers to encoder through metadata.
- */
-typedef struct MppEncROICfg2_t {
-    MppBuffer          base_cfg_buf;
-    MppBuffer          qp_cfg_buf;
-    MppBuffer          amv_cfg_buf;
-    MppBuffer          mv_cfg_buf;
-
-    RK_U32             roi_qp_en    : 1;
-    RK_U32             roi_amv_en   : 1;
-    RK_U32             roi_mv_en    : 1;
-    RK_U32             reserve_bits : 29;
-    RK_U32             reserve[3];
-} MppEncROICfg2;
-
 /*
  * Mpp OSD parameter
  *
@@ -1236,11 +1116,11 @@ typedef struct MppEncROICfg2_t {
  * alpha : 8 bits
  */
 #define MPP_ENC_OSD_PLT_WHITE           ((255<<24)|(128<<16)|(128<<8)|235)
-#define MPP_ENC_OSD_PLT_YELLOW          ((255<<24)|(146<<16)|( 16<<8)|210)
-#define MPP_ENC_OSD_PLT_CYAN            ((255<<24)|( 16<<16)|(166<<8)|170)
-#define MPP_ENC_OSD_PLT_GREEN           ((255<<24)|( 34<<16)|( 54<<8)|145)
-#define MPP_ENC_OSD_PLT_TRANS           ((  0<<24)|(222<<16)|(202<<8)|106)
-#define MPP_ENC_OSD_PLT_RED             ((255<<24)|(240<<16)|( 90<<8)| 81)
+#define MPP_ENC_OSD_PLT_YELLOW          ((255<<24)|(146<<16)|(16<<8)|210)
+#define MPP_ENC_OSD_PLT_CYAN            ((255<<24)|(16<<16)|(166<<8)|170)
+#define MPP_ENC_OSD_PLT_GREEN           ((255<<24)|(34<<16)|(54<<8)|145)
+#define MPP_ENC_OSD_PLT_TRANS           ((0<<24)|(222<<16)|(202<<8)|106)
+#define MPP_ENC_OSD_PLT_RED             ((255<<24)|(240<<16)|(90<<8)| 81)
 #define MPP_ENC_OSD_PLT_BLUE            ((255<<24)|(110<<16)|(240<<8)| 41)
 #define MPP_ENC_OSD_PLT_BLACK           ((255<<24)|(128<<16)|(128<<8)| 16)
 
@@ -1332,21 +1212,4 @@ typedef struct MppEncUserDataSet_t {
     MppEncUserDataFull  *datas;
 } MppEncUserDataSet;
 
-typedef enum MppEncSceneMode_e {
-    MPP_ENC_SCENE_MODE_DEFAULT,
-    MPP_ENC_SCENE_MODE_IPC,
-    MPP_ENC_SCENE_MODE_BUTT,
-} MppEncSceneMode;
-
-typedef enum MppEncFineTuneCfgChange_e {
-    /* change on scene mode */
-    MPP_ENC_TUNE_CFG_CHANGE_SCENE_MODE      = (1 << 0),
-} MppEncFineTuneCfgChange;
-
-typedef struct MppEncFineTuneCfg_t {
-    RK_U32              change;
-
-    MppEncSceneMode     scene_mode;
-} MppEncFineTuneCfg;
-
-#endif /*__RK_VENC_CMD_H__*/
+#endif /* __RK_VENC_CMD_H__ */

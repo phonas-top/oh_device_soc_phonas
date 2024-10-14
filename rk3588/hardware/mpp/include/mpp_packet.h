@@ -1,11 +1,10 @@
 /*
- * Copyright 2015 Rockchip Electronics Co. LTD
- *
+ * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -92,26 +91,8 @@ RK_U32  mpp_packet_is_partition(const MppPacket packet);
 RK_U32  mpp_packet_is_soi(const MppPacket packet);
 RK_U32  mpp_packet_is_eoi(const MppPacket packet);
 
-/*
- * packet segement pack info for
- * segment number - number of segment
- * segment info   - base address of segment info
- */
-typedef struct MppPktSeg_t MppPktSeg;
-
-struct MppPktSeg_t {
-    RK_S32          index;
-    RK_S32          type;
-    RK_U32          offset;
-    RK_U32          len;
-    const MppPktSeg *next;
-};
-
-RK_U32 mpp_packet_get_segment_nb(const MppPacket packet);
-const MppPktSeg *mpp_packet_get_segment_info(const MppPacket packet);
-
 #ifdef __cplusplus
 }
 #endif
 
-#endif /*__MPP_PACKET_H__*/
+#endif /* __MPP_PACKET_H__ */

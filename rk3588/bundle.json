@@ -23,7 +23,8 @@
           "ipc",
           "graphic_surface",
           "window_manager",
-          "graphic_2d"
+          "graphic_2d",
+          "bounds_checking_function"
         ],
         "third_party": [
           "libdrm"

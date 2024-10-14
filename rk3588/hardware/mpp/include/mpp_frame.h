@@ -1,11 +1,10 @@
 /*
- * Copyright 2015 Rockchip Electronics Co. LTD
- *
+ * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -18,7 +17,6 @@
 #define __MPP_FRAME_H__
 
 #include "mpp_buffer.h"
-#include "mpp_meta.h"
 
 /*
  * bit definition for mode flag in MppFrame
@@ -99,7 +97,8 @@ typedef enum {
     MPP_FRAME_TRC_RESERVED     = 3,
     MPP_FRAME_TRC_GAMMA22      = 4,     ///< also ITU-R BT470M / ITU-R BT1700 625 PAL & SECAM
     MPP_FRAME_TRC_GAMMA28      = 5,     ///< also ITU-R BT470BG
-    MPP_FRAME_TRC_SMPTE170M    = 6,     ///< also ITU-R BT601-6 525 or 625 / ITU-R BT1358 525 or 625 / ITU-R BT1700 NTSC
+    ///< also ITU-R BT601-6 525 or 625 / ITU-R BT1358 525 or 625 / ITU-R BT1700 NTSC
+    MPP_FRAME_TRC_SMPTE170M    = 6,
     MPP_FRAME_TRC_SMPTE240M    = 7,
     MPP_FRAME_TRC_LINEAR       = 8,     ///< "Linear transfer characteristics"
     MPP_FRAME_TRC_LOG          = 9,     ///< "Logarithmic transfer characteristic (100:1 range)"
@@ -124,8 +123,10 @@ typedef enum {
     MPP_FRAME_SPC_UNSPECIFIED = 2,
     MPP_FRAME_SPC_RESERVED    = 3,
     MPP_FRAME_SPC_FCC         = 4,      ///< FCC Title 47 Code of Federal Regulations 73.682 (a)(20)
-    MPP_FRAME_SPC_BT470BG     = 5,      ///< also ITU-R BT601-6 625 / ITU-R BT1358 625 / ITU-R BT1700 625 PAL & SECAM / IEC 61966-2-4 xvYCC601
-    MPP_FRAME_SPC_SMPTE170M   = 6,      ///< also ITU-R BT601-6 525 / ITU-R BT1358 525 / ITU-R BT1700 NTSC / functionally identical to above
+    ///< also ITU-R BT601-6 625 / ITU-R BT1358 625 / ITU-R BT1700 625 PAL & SECAM / IEC 61966-2-4 xvYCC601
+    MPP_FRAME_SPC_BT470BG     = 5,
+    ///< also ITU-R BT601-6 525 / ITU-R BT1358 525 / ITU-R BT1700 NTSC / functionally identical to above
+    MPP_FRAME_SPC_SMPTE170M   = 6,
     MPP_FRAME_SPC_SMPTE240M   = 7,
     MPP_FRAME_SPC_YCOCG       = 8,      ///< Used by Dirac / VC-2 and H.264 FRext, see ITU-T SG16
     MPP_FRAME_SPC_BT2020_NCL  = 9,      ///< ITU-R BT2020 non-constant luminance system
@@ -148,9 +149,9 @@ typedef enum {
  *                1st 2nd       1st 2nd horizontal luma sample positions
  *                 v   v         v   v
  *                 ______        ______
- *1st luma line > |X   X ...    |3 4 X ...     X are luma samples,
+ * 1st luma line > |X   X ...    |3 4 X ...     X are luma samples,
  *                |             |1 2           1-6 are possible chroma positions
- *2nd luma line > |X   X ...    |5 6 X ...     0 is undefined/unknown position
+ * 2nd luma line > |X   X ...    |5 6 X ...     0 is undefined/unknown position
  */
 typedef enum {
     MPP_CHROMA_LOC_UNSPECIFIED = 0,
@@ -186,18 +187,18 @@ typedef enum {
 
 #define MPP_FRAME_FMT_LE_MASK       (0x01000000)
 
-#define MPP_FRAME_FMT_IS_YUV(fmt)   (((fmt & MPP_FRAME_FMT_COLOR_MASK) == MPP_FRAME_FMT_YUV) && \
-                                     ((fmt & MPP_FRAME_FMT_MASK) < MPP_FMT_YUV_BUTT))
-#define MPP_FRAME_FMT_IS_RGB(fmt)   (((fmt & MPP_FRAME_FMT_COLOR_MASK) == MPP_FRAME_FMT_RGB) && \
-                                     ((fmt & MPP_FRAME_FMT_MASK) < MPP_FMT_RGB_BUTT))
+#define MPP_FRAME_FMT_IS_YUV(fmt)   ((((fmt) & MPP_FRAME_FMT_COLOR_MASK) == MPP_FRAME_FMT_YUV) && \
+                                     (((fmt) & MPP_FRAME_FMT_MASK) < MPP_FMT_YUV_BUTT))
+#define MPP_FRAME_FMT_IS_RGB(fmt)   ((((fmt) & MPP_FRAME_FMT_COLOR_MASK) == MPP_FRAME_FMT_RGB) && \
+                                     (((fmt) & MPP_FRAME_FMT_MASK) < MPP_FMT_RGB_BUTT))
 
 /*
  * For MPP_FRAME_FBC_AFBC_V1 the 16byte aligned stride is used.
  */
-#define MPP_FRAME_FMT_IS_FBC(fmt)   (fmt & MPP_FRAME_FBC_MASK)
+#define MPP_FRAME_FMT_IS_FBC(fmt)   ((fmt) & MPP_FRAME_FBC_MASK)
 
-#define MPP_FRAME_FMT_IS_LE(fmt)    ((fmt & MPP_FRAME_FMT_LE_MASK) == MPP_FRAME_FMT_LE_MASK)
-#define MPP_FRAME_FMT_IS_BE(fmt)    ((fmt & MPP_FRAME_FMT_LE_MASK) == 0)
+#define MPP_FRAME_FMT_IS_LE(fmt)    (((fmt) & MPP_FRAME_FMT_LE_MASK) == MPP_FRAME_FMT_LE_MASK)
+#define MPP_FRAME_FMT_IS_BE(fmt)    (((fmt) & MPP_FRAME_FMT_LE_MASK) == 0)
 
 /* mpp color format index definition */
 typedef enum {
@@ -221,7 +222,6 @@ typedef enum {
     MPP_FMT_YUV440SP        = (MPP_FRAME_FMT_YUV + 13), /* YYYY... UVUV...          */
     MPP_FMT_YUV411SP        = (MPP_FRAME_FMT_YUV + 14), /* YYYY... UV...            */
     MPP_FMT_YUV444SP        = (MPP_FRAME_FMT_YUV + 15), /* YYYY... UVUVUVUV...      */
-    MPP_FMT_YUV444P         = (MPP_FRAME_FMT_YUV + 16), /* YYYY... UUUU... VVVV...  */
     MPP_FMT_YUV_BUTT,
 
     MPP_FMT_RGB565          = (MPP_FRAME_FMT_RGB + 0),  /* 16-bit RGB               */
@@ -277,6 +277,7 @@ extern "C" {
  */
 MPP_RET mpp_frame_init(MppFrame *frame);
 MPP_RET mpp_frame_deinit(MppFrame *frame);
+MppFrame mpp_frame_get_next(MppFrame frame);
 
 /*
  * normal parameter
@@ -315,8 +316,6 @@ RK_U32  mpp_frame_get_ver_stride(const MppFrame frame);
 void    mpp_frame_set_ver_stride(MppFrame frame, RK_U32 ver_stride);
 void    mpp_frame_set_hor_stride_pixel(MppFrame frame, RK_U32 hor_stride_pixel);
 RK_U32  mpp_frame_get_hor_stride_pixel(const MppFrame frame);
-void    mpp_frame_set_fbc_hdr_stride(MppFrame frame, RK_U32 fbc_hdr_stride);
-RK_U32  mpp_frame_get_fbc_hdr_stride(const MppFrame frame);
 
 RK_U32  mpp_frame_get_offset_x(const MppFrame frame);
 void    mpp_frame_set_offset_x(MppFrame frame, RK_U32 offset_x);
@@ -389,4 +388,4 @@ void    mpp_frame_set_content_light(MppFrame frame, MppFrameContentLightMetadata
 }
 #endif
 
-#endif /*__MPP_FRAME_H__*/
+#endif /* __MPP_FRAME_H__ */

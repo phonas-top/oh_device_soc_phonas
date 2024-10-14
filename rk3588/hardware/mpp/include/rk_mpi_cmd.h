@@ -1,11 +1,10 @@
 /*
- * Copyright 2015 Rockchip Electronics Co. LTD
- *
+ * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -16,6 +15,13 @@
 
 #ifndef __RK_MPI_CMD_H__
 #define __RK_MPI_CMD_H__
+
+
+#include "rk_vdec_cmd.h"
+#include "rk_vdec_cfg.h"
+#include "rk_venc_cmd.h"
+#include "rk_venc_cfg.h"
+#include "rk_venc_ref.h"
 
 /*
  * Command id bit usage is defined as follows:
@@ -37,9 +43,6 @@
 /* separate encoder / decoder control command to different segment */
 #define CMD_CFG_ID_MASK                 (0x0000FF00)
 
-/* mpp status control command */
-#define CMD_STATE_OPS                   (0x00000100)
-
 /* decoder control command */
 #define CMD_DEC_CFG_ALL                 (0x00000000)
 #define CMD_DEC_QUERY                   (0x00000100)
@@ -47,8 +50,7 @@
 
 /* encoder control command */
 #define CMD_ENC_CFG_ALL                 (0x00000000)
-#define CMD_ENC_QUERY                   (0x00000100)
-#define CMD_ENC_CFG_RC_API              (0x00000200)
+#define CMD_ENC_CFG_RC_API              (0x00000100)
 
 #define CMD_ENC_CFG_MISC                (0x00008000)
 #define CMD_ENC_CFG_SPLIT               (0x00008100)
@@ -74,14 +76,6 @@ typedef enum {
      */
     MPP_SET_INPUT_TIMEOUT,              /* parameter type RK_S64 */
     MPP_SET_OUTPUT_TIMEOUT,             /* parameter type RK_S64 */
-    MPP_SET_DISABLE_THREAD,             /* MPP no thread mode and use external thread to decode */
-
-    MPP_STATE_CMD_BASE                  = CMD_MODULE_MPP | CMD_STATE_OPS,
-    MPP_START,
-    MPP_STOP,
-    MPP_PAUSE,
-    MPP_RESUME,
-
     MPP_CMD_END,
 
     MPP_CODEC_CMD_BASE                  = CMD_MODULE_CODEC,
@@ -102,9 +96,6 @@ typedef enum {
     MPP_DEC_SET_DISABLE_ERROR,          /* When set it will disable sw/hw error (H.264 / H.265) */
     MPP_DEC_SET_IMMEDIATE_OUT,
     MPP_DEC_SET_ENABLE_DEINTERLACE,     /* MPP enable deinterlace by default. Vpuapi can disable it */
-    MPP_DEC_SET_ENABLE_FAST_PLAY,       /* enable idr output immediately */
-    MPP_DEC_SET_DISABLE_THREAD,         /* MPP no thread mode and use external thread to decode */
-    MPP_DEC_SET_MAX_USE_BUFFER_SIZE,
 
     MPP_DEC_CMD_QUERY                   = CMD_MODULE_CODEC | CMD_CTX_ID_DEC | CMD_DEC_QUERY,
     /* query decoder runtime information for decode stage */
@@ -140,10 +131,6 @@ typedef enum {
     MPP_ENC_SET_ROI_CFG,                /* set MppEncROICfg structure */
     MPP_ENC_SET_CTU_QP,                 /* for H265 Encoder,set CTU's size and QP */
 
-    MPP_ENC_CMD_QUERY                   = CMD_MODULE_CODEC | CMD_CTX_ID_ENC | CMD_ENC_QUERY,
-    /* query encoder runtime information for encode stage */
-    MPP_ENC_QUERY,                      /* set and get MppEncQueryCfg structure */
-
     /* User define rate control stategy API control */
     MPP_ENC_CFG_RC_API                  = CMD_MODULE_CODEC | CMD_CTX_ID_ENC | CMD_ENC_CFG_RC_API,
     /*
@@ -173,20 +160,28 @@ typedef enum {
     MPP_ENC_SET_RC_API_CURRENT          = MPP_ENC_CFG_RC_API + 5,
 
     MPP_ENC_CFG_MISC                    = CMD_MODULE_CODEC | CMD_CTX_ID_ENC | CMD_ENC_CFG_MISC,
-    MPP_ENC_SET_HEADER_MODE,            /* set MppEncHeaderMode */
-    MPP_ENC_GET_HEADER_MODE,            /* get MppEncHeaderMode */
+    /* set MppEncHeaderMode */
+    MPP_ENC_SET_HEADER_MODE,
+    /* get MppEncHeaderMode */
+    MPP_ENC_GET_HEADER_MODE,
 
-    MPP_ENC_CFG_SPLIT                   = CMD_MODULE_CODEC | CMD_CTX_ID_ENC | CMD_ENC_CFG_SPLIT,
-    MPP_ENC_SET_SPLIT,                  /* set MppEncSliceSplit structure */
-    MPP_ENC_GET_SPLIT,                  /* get MppEncSliceSplit structure */
+    MPP_ENC_CFG_SPLIT = CMD_MODULE_CODEC | CMD_CTX_ID_ENC | CMD_ENC_CFG_SPLIT,
+    /* set MppEncSliceSplit structure */
+    MPP_ENC_SET_SPLIT,
+    /* get MppEncSliceSplit structure */
+    MPP_ENC_GET_SPLIT,
 
-    MPP_ENC_CFG_REF                     = CMD_MODULE_CODEC | CMD_CTX_ID_ENC | CMD_ENC_CFG_REF,
-    MPP_ENC_SET_REF_CFG,                /* set MppEncRefCfg structure */
+    MPP_ENC_CFG_REF = CMD_MODULE_CODEC | CMD_CTX_ID_ENC | CMD_ENC_CFG_REF,
+    /* set MppEncRefCfg structure */
+    MPP_ENC_SET_REF_CFG,
 
-    MPP_ENC_CFG_OSD                     = CMD_MODULE_CODEC | CMD_CTX_ID_ENC | CMD_ENC_CFG_OSD,
-    MPP_ENC_SET_OSD_PLT_CFG,            /* set OSD palette, parameter should be pointer to MppEncOSDPltCfg */
-    MPP_ENC_GET_OSD_PLT_CFG,            /* get OSD palette, parameter should be pointer to MppEncOSDPltCfg */
-    MPP_ENC_SET_OSD_DATA_CFG,           /* set OSD data with at most 8 regions, parameter should be pointer to MppEncOSDData */
+    MPP_ENC_CFG_OSD = CMD_MODULE_CODEC | CMD_CTX_ID_ENC | CMD_ENC_CFG_OSD,
+    /* set OSD palette, parameter should be pointer to MppEncOSDPltCfg */
+    MPP_ENC_SET_OSD_PLT_CFG,
+    /* get OSD palette, parameter should be pointer to MppEncOSDPltCfg */
+    MPP_ENC_GET_OSD_PLT_CFG,
+    /* set OSD data with at most 8 regions, parameter should be pointer to MppEncOSDData */
+    MPP_ENC_SET_OSD_DATA_CFG,
 
     MPP_ENC_CMD_END,
 
@@ -199,10 +194,4 @@ typedef enum {
     MPI_CMD_BUTT,
 } MpiCmd;
 
-#include "rk_vdec_cmd.h"
-#include "rk_vdec_cfg.h"
-#include "rk_venc_cmd.h"
-#include "rk_venc_cfg.h"
-#include "rk_venc_ref.h"
-
-#endif /*__RK_MPI_CMD_H__*/
+#endif /* __RK_MPI_CMD_H__ */

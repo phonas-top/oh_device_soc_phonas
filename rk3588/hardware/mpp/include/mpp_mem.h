@@ -1,11 +1,10 @@
 /*
- * Copyright 2015 Rockchip Electronics Co. LTD
- *
+ * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -43,8 +42,8 @@
 #define mpp_free(ptr) \
     mpp_osal_free(__FUNCTION__, ptr)
 
-#define MPP_FREE(ptr)   do { if(ptr) mpp_free(ptr); ptr = NULL; } while (0)
-#define MPP_FCLOSE(fp)  do { if(fp)  fclose(fp);     fp = NULL; } while (0)
+#define MPP_FREE(ptr)   do { if (ptr) mpp_free(ptr); ptr = NULL; } while (0)
+#define MPP_FCLOSE(fp)  do { if (fp)  fclose(fp);     fp = NULL; } while (0)
 
 #ifdef __cplusplus
 extern "C" {
@@ -55,9 +54,9 @@ void *mpp_osal_calloc(const char *caller, size_t size);
 void *mpp_osal_realloc(const char *caller, void *ptr, size_t size);
 void mpp_osal_free(const char *caller, void *ptr);
 
-void mpp_show_mem_status();
-RK_U32 mpp_mem_total_now();
-RK_U32 mpp_mem_total_max();
+void mpp_show_mem_status(void);
+RK_U32 mpp_mem_total_now(void);
+RK_U32 mpp_mem_total_max(void);
 
 /*
  * mpp memory usage snapshot tool
@@ -78,5 +77,4 @@ MPP_RET mpp_mem_squash_snapshot(MppMemSnapshot hnd0, MppMemSnapshot hnd1);
 }
 #endif
 
-#endif /*__MPP_MEM_H__*/
-
+#endif /* __MPP_MEM_H__ */

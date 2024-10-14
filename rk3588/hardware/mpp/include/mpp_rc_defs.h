@@ -1,11 +1,10 @@
 /*
- * Copyright 2016 Rockchip Electronics Co. LTD
- *
+ * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -20,13 +19,6 @@
 #include "rk_venc_ref.h"
 
 #define MAX_CPB_REFS                    (8)
-
-typedef enum EncFrmType_e {
-    INTER_P_FRAME   = 0,
-    INTER_B_FRAME   = 1,
-    INTRA_FRAME     = 2,
-    INTER_VI_FRAME  = 3,
-} EncFrmType;
 
 /*
  * EncFrmStatus controls record the encoding frame status and also control
@@ -50,18 +42,7 @@ typedef union EncFrmStatus_u {
          * 1 - do not write the reconstructed frame pixel to memory
          */
         RK_U32          non_recn        : 1;
-
-        /*
-         * 0 - normal frame and normal dpb management
-         * 1 - save recon frame as first pass extra frame. Used in two pass mode
-         */
-        RK_U32          save_pass1      : 1;
-
-        /*
-         * 0 - use normal input source frame as input
-         * 1 - use the previously stored first pass recon frame as input frame
-         */
-        RK_U32          use_pass1       : 1;
+        RK_U32          reserved0       : 2;
 
         /* reference status flag */
         /*
@@ -170,8 +151,6 @@ typedef struct EncRcForceCfg_t {
  * hw   -> rc / hal bit_real / quality_real / madi / madp
  */
 typedef struct EncRcCommonInfo_t {
-    EncFrmType      frame_type;
-
     /* rc to hal */
     RK_S32          bit_target;
     RK_S32          bit_max;

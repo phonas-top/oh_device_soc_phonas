@@ -1,11 +1,10 @@
 /*
- * Copyright 2015 Rockchip Electronics Co. LTD
- *
+ * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -48,7 +47,7 @@
  *
  * 3. buffer allocator management
  *    this part is for allocator on different os, it does not have user interface
- *    it will support normal buffer, Android ion buffer, Linux v4l2 vb2 buffer
+ *    it will support normal buffer, ion buffer, Linux v4l2 vb2 buffer
  *    user can only use MppBufferType to choose.
  *
  */
@@ -117,7 +116,7 @@ typedef enum {
  * the mpp buffer has serval types:
  *
  * normal   : normal malloc buffer for unit test or hardware simulation
- * ion      : use ion device under Android/Linux, MppBuffer will encapsulte ion file handle
+ * ion      : use ion device under Linux, MppBuffer will encapsulte ion file handle
  * ext_dma  : the DMABUF(DMA buffers) come from the application
  * drm      : use the drm device interface for memory management
  */
@@ -126,7 +125,6 @@ typedef enum {
     MPP_BUFFER_TYPE_ION,
     MPP_BUFFER_TYPE_EXT_DMA,
     MPP_BUFFER_TYPE_DRM,
-    MPP_BUFFER_TYPE_DMA_HEAP,
     MPP_BUFFER_TYPE_BUTT,
 } MppBufferType;
 
@@ -145,11 +143,11 @@ typedef enum {
  * flags originate from drm_rockchip_gem_mem_type
  */
 
-#define MPP_BUFFER_FLAGS_MASK           0x000f0000      //ROCKCHIP_BO_MASK << 16
-#define MPP_BUFFER_FLAGS_CONTIG         0x00010000      //ROCKCHIP_BO_CONTIG << 16
-#define MPP_BUFFER_FLAGS_CACHABLE       0x00020000      //ROCKCHIP_BO_CACHABLE << 16
-#define MPP_BUFFER_FLAGS_WC             0x00040000      //ROCKCHIP_BO_WC << 16
-#define MPP_BUFFER_FLAGS_SECURE         0x00080000      //ROCKCHIP_BO_SECURE << 16
+#define MPP_BUFFER_FLAGS_MASK           0x000f0000      // ROCKCHIP_BO_MASK << 16
+#define MPP_BUFFER_FLAGS_CONTIG         0x00010000      // ROCKCHIP_BO_CONTIG << 16
+#define MPP_BUFFER_FLAGS_CACHABLE       0x00020000      // ROCKCHIP_BO_CACHABLE << 16
+#define MPP_BUFFER_FLAGS_WC             0x00040000      // ROCKCHIP_BO_WC << 16
+#define MPP_BUFFER_FLAGS_SECURE         0x00080000      // ROCKCHIP_BO_SECURE << 16
 
 /*
  * MppBufferInfo variable's meaning is different in different MppBufferType
@@ -200,7 +198,7 @@ typedef struct MppBufferInfo_t {
  * mpp_buffer_commit usage:
  *
  * Add a external buffer info to group. This buffer will be on unused status.
- * Typical usage is on Android. MediaPlayer gralloc Graphic buffer then commit these buffer
+ * Typical usage is on MediaPlayer gralloc Graphic buffer then commit these buffer
  * to decoder's buffer group. Then decoder will recycle these buffer and return buffer reference
  * to MediaPlayer for display.
  *
@@ -310,11 +308,11 @@ MppBufferType mpp_buffer_group_type(MppBufferGroup group);
  */
 MPP_RET mpp_buffer_group_limit_config(MppBufferGroup group, size_t size, RK_S32 count);
 
-RK_U32 mpp_buffer_total_now();
-RK_U32 mpp_buffer_total_max();
+RK_U32 mpp_buffer_total_now(void);
+RK_U32 mpp_buffer_total_max(void);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /*__MPP_BUFFER_H__*/
+#endif /* __MPP_BUFFER_H__ */

@@ -1,11 +1,10 @@
 /*
- * Copyright 2015 Rockchip Electronics Co. LTD
- *
+ * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -94,7 +93,7 @@ typedef enum VPU_API_CMD {
     VPU_API_GET_EOS_STATUS,
     VPU_API_SET_OUTPUT_MODE,
 
-    VPU_API_DEC_GET_DPB_SIZE = 0X100, // add by zhanghanmeng
+    VPU_API_DEC_GET_DPB_SIZE = 0X100,
 
     /* get sps/pps header */
     VPU_API_GET_EXTRA_INFO = 0x200,
@@ -174,8 +173,8 @@ typedef struct tVPU_FRAME {
 } VPU_FRAME;
 
 typedef struct VideoPacket {
-    RK_S64 pts;                /* with unit of us*/
-    RK_S64 dts;                /* with unit of us*/
+    RK_S64 pts;                /* with unit of us */
+    RK_S64 dts;                /* with unit of us */
     RK_U8 *data;
     RK_S32 size;
     RK_U32 capability;
@@ -211,7 +210,6 @@ typedef struct EncoderOut {
     RK_S32 size;
     RK_S64 timeUs;
     RK_S32 keyFrame;
-
 } EncoderOut_t;
 
 /*
@@ -243,8 +241,8 @@ typedef enum OMX_RK_VIDEO_CODINGTYPE {
     OMX_RK_VIDEO_CodingVP6,
     OMX_RK_VIDEO_CodingHEVC,                            /**< H.265/HEVC */
     OMX_RK_VIDEO_CodingAVS,                             /**< AVS+ */
-    OMX_RK_VIDEO_CodingKhronosExtensions = 0x6F000000,  /**< Reserved region for introducing Khronos Standard Extensions */
-    OMX_RK_VIDEO_CodingVendorStartUnused = 0x7F000000,  /**< Reserved region for introducing Vendor Extensions */
+    OMX_RK_VIDEO_CodingKhronosExtensions = 0x6F000000,
+    OMX_RK_VIDEO_CodingVendorStartUnused = 0x7F000000,
     OMX_RK_VIDEO_CodingMax = 0x7FFFFFFF
 } OMX_RK_VIDEO_CODINGTYPE;
 
@@ -278,7 +276,7 @@ typedef enum VPU_FRAME_ERR {
 typedef struct EncParameter {
     RK_S32 width;
     RK_S32 height;
-    RK_S32 rc_mode;                 /* 0 - CQP mode; 1 - CBR mode; 2 - FIXQP mode*/
+    RK_S32 rc_mode;                 /* 0 - CQP mode; 1 - CBR mode; 2 - FIXQP mode */
     RK_S32 bitRate;                 /* target bitrate */
     RK_S32 framerate;
     RK_S32 qp;
@@ -329,7 +327,6 @@ typedef struct VpuCodecContext {
      ** 1: error state(not working)  0: working
     */
     RK_S32 decoder_err;
-
 
     /**
      * Allocate and initialize an VpuCodecContext.
@@ -430,7 +427,7 @@ RK_S32 vpu_close_context(struct VpuCodecContext **ctx);
     RK_S32 (*put_used)(vpu_display_mem_pool *p, void *hdl); \
     RK_S32 (*reset)(vpu_display_mem_pool *p); \
     RK_S32 (*get_unused_num)(vpu_display_mem_pool *p); \
-    RK_S32 buff_size;\
+    RK_S32 buff_size; \
     float version; \
     RK_S32 res[18];
 
@@ -471,4 +468,4 @@ void release_vpu_memory_pool_allocator(vpu_display_mem_pool *ipool);
 }
 #endif
 
-#endif /*__VPU_API_H__*/
+#endif

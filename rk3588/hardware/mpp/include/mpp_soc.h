@@ -1,11 +1,10 @@
 /*
- * Copyright 2020 Rockchip Electronics Co. LTD
- *
+ * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -42,7 +41,6 @@ typedef enum RockchipSocType_e {
     ROCKCHIP_SOC_RK1808,
     ROCKCHIP_SOC_RK3566,
     ROCKCHIP_SOC_RK3568,
-    ROCKCHIP_SOC_RK3588,
     ROCKCHIP_SOC_BUTT,
 } RockchipSocType;
 
@@ -81,7 +79,7 @@ typedef struct {
     const RK_U32            vcodec_type;
 
     /* Max 4 decoder cap */
-    const MppDecHwCap       *dec_caps[6];
+    const MppDecHwCap       *dec_caps[4];
     /* Max 4 encoder cap */
     const MppEncHwCap       *enc_caps[4];
 } MppSocInfo;
@@ -92,6 +90,7 @@ extern "C" {
 
 const char *mpp_get_soc_name(void);
 RockchipSocType mpp_get_soc_type(void);
+RK_U32 mpp_get_vcodec_type(void);
 
 const MppSocInfo *mpp_get_soc_info(void);
 RK_U32 mpp_check_soc_cap(MppCtxType type, MppCodingType coding);
@@ -100,4 +99,4 @@ RK_U32 mpp_check_soc_cap(MppCtxType type, MppCodingType coding);
 }
 #endif
 
-#endif /*__MPP_SOC_H__*/
+#endif /* __MPP_SOC_H__ */
