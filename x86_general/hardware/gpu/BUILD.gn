@@ -90,6 +90,7 @@ ohos_prebuilt_shared_library("libgallium_dri") {
         "iris_dri.so",
         "crocus_dri.so",
         "radeonsi_dri.so",
+        "nouveau_dri.so"
     ]
 }
 
@@ -120,6 +121,7 @@ group("mesa3d-lib") {
         ":libLLVM-15",
         ":libcpp_shared",
         "third_party/libdrm:libdrm_amdgpu",
+        "third_party/libdrm:libdrm_nouveau",
         "third_party/elfutils:libelf",
     ]
 }

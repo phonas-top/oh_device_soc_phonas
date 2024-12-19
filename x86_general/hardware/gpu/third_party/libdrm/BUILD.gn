@@ -126,3 +126,41 @@ ohos_shared_library("libdrm_amdgpu") {
   relative_install_dir = "chipsetsdk"
   part_name = "x86_general"
 }
+
+ohos_shared_library("libdrm_nouveau") {
+  output_prefix_override = true
+  output_name = "libdrm_nouveau"
+  output_extension = "so"
+
+  include_dirs = [
+    "//third_party/libdrm/nouveau",
+  ]
+
+  sources = [
+    "//third_party/libdrm/nouveau/nouveau.c",
+    "//third_party/libdrm/nouveau/pushbuf.c",
+    "//third_party/libdrm/nouveau/bufctx.c",
+    "//third_party/libdrm/nouveau/abi16.c",
+  ]
+
+  cflags = [
+    "-DHAVE_LIBDRM_ATOMIC_PRIMITIVES",
+    "-Wno-gnu-variable-sized-type-not-at-end"
+  ]
+
+  configs = [ ":libdrm_config" ]
+
+  public_configs = [ ":libdrm_public_config" ]
+
+  deps = [
+    "//third_party/libdrm:libdrm",
+  ]
+
+  public_deps = []
+  install_images = [
+    "vendor",
+    "updater",
+  ]
+  relative_install_dir = "chipsetsdk"
+  part_name = "x86_general"
+}
