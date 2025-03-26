@@ -277,14 +277,12 @@ std::shared_ptr<DrmCrtc> DrmDevice::GetDrmCrtcFromId(uint32_t id)
 std::vector<std::shared_ptr<DrmPlane>> DrmDevice::GetDrmPlane(uint32_t pipe, uint32_t type)
 {
     std::vector<std::shared_ptr<DrmPlane>> planes;
-	DISPLAY_LOGD("pipe: %{public}u", pipe);
     for (const auto &plane : mPlanes) {
-        DISPLAY_LOGD("plane Id: %{public}d", plane->GetId());
         if (plane->IsIdle() && ((1 << pipe) & plane->GetPossibleCrtcs()) && (type == plane->GetType())) {
             planes.push_back(plane);
         }
     }
-    DISPLAY_LOGD("type : %{public}u, planes count %{public}zd", type, planes.size());
+    DISPLAY_LOGD("the planes count %{public}zd", planes.size());
     return planes;
 }
 
@@ -346,7 +344,6 @@ std::unordered_map<uint32_t, std::shared_ptr<HdiDisplay>> DrmDevice::DiscoveryDi
         }
         DISPLAY_LOGD();
         auto crtc = crtcIter->second;
-        DISPLAY_LOGD("crtc %{public}p", crtc.get());
         // create the display
         std::shared_ptr<HdiDisplay> display = std::make_shared<DrmDisplay>(connector, crtc, mInstance);
         DISPLAY_LOGD();

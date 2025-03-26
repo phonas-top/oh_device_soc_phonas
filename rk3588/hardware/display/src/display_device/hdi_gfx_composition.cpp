@@ -215,8 +215,9 @@ int32_t HdiGfxComposition::Apply(bool modeSet)
         }
     }
 
-    if (needClear)
+    if (needClear) {
         ClearRect(*mClientLayer, *mClientLayer);
+    }
 
     for (uint32_t i = 0; i < mCompLayers.size(); i++) {
         HdiLayer *layer = mCompLayers[i];
