@@ -106,7 +106,7 @@ bool HdiGfxComposition::UseCompositionClient(std::vector<HdiLayer *> &layers)
 int32_t HdiGfxComposition::SetLayers(std::vector<HdiLayer *> &layers, HdiLayer &clientLayer)
 {
     DISPLAY_LOGD("layers size %{public}zd", layers.size());
-    CompositionType defaultCompType = UseCompositionClient(layers) ? COMPOSITION_CLIENT : COMPOSITION_DEVICE;
+    // CompositionType defaultCompType = UseCompositionClient(layers) ? COMPOSITION_CLIENT : COMPOSITION_DEVICE;
     mClientLayer = &clientLayer;
     mCompLayers.clear();
     for (auto &layer : layers) {
@@ -118,7 +118,7 @@ int32_t HdiGfxComposition::SetLayers(std::vector<HdiLayer *> &layers, HdiLayer &
             (layer->GetCompositionType() == COMPOSITION_CURSOR)) {
             layer->SetDeviceSelect(layer->GetCompositionType());
         } else {
-            layer->SetDeviceSelect(defaultCompType);
+            layer->SetDeviceSelect(COMPOSITION_CLIENT);
         }
 
         mCompLayers.push_back(layer);
