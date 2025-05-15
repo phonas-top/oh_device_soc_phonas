@@ -94,22 +94,6 @@ ohos_prebuilt_shared_library("libgallium_dri") {
     ]
 }
 
-ohos_prebuilt_shared_library("libLLVM-15") {
-    source = "lib64/libLLVM-15.so"
-    install_enable = true
-    part_name = "x86_general"
-    install_images = [ chipset_base_dir ]
-    relative_install_dir = "chipsetsdk"
-}
-
-ohos_prebuilt_shared_library("libcpp_shared") {
-    source = "lib64/libc++_shared.so"
-    install_enable = true
-    part_name = "x86_general"
-    install_images = [ chipset_base_dir ]
-    relative_install_dir = "chipsetsdk"
-}
-
 group("mesa3d-lib") {
     deps = [
         ":mesa_egl",
@@ -118,8 +102,6 @@ group("mesa3d-lib") {
         ":mesa_glesv1",
         ":mesa_glesv2",
         ":libgallium_dri",
-        ":libLLVM-15",
-        ":libcpp_shared",
         "third_party/libdrm:libdrm_amdgpu",
         "third_party/libdrm:libdrm_nouveau",
         "third_party/elfutils:libelf",
