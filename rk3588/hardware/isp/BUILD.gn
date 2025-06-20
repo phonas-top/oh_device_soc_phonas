@@ -12,7 +12,7 @@
 # limitations under the License.
 import("//build/ohos.gni")
 
-ISP_DIR = "//device/soc/rockchip/rk3588/hardware/isp"
+ISP_DIR = "//device/soc/opc/rk3588/hardware/isp"
 
 ohos_prebuilt_shared_library("librkaiq") {
   source = "$ISP_DIR/lib64/librkaiq.z.so"
