@@ -17,6 +17,6 @@ group("hardware_group") {
   deps = [
     "display:display_buffer_model",
     "display:display_composer_model",
-    "gpu:mesa3d-lib",
+    "gpu:gpu-libs",
   ]
 }
