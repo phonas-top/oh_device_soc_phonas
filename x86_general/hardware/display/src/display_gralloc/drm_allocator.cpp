@@ -66,7 +66,7 @@ int32_t DrmAllocator::Allocate(const BufferInfo &bufferInfo, BufferHandle &handl
     // handle.format = bufferInfo.format_;    //PIXEL_FMT_BGRA_8888
 
     if ((handle.usage & HBM_USE_MEM_FB) != 0) {
-        handle.format = PIXEL_FMT_BGRA_8888;
+        handle.format = PIXEL_FMT_BGRX_8888;
         DISPLAY_LOGI("drm Allocate set to PIXEL_FMT_BGRA_8888 for FB");
     }
 
