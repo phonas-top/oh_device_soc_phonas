@@ -18,6 +18,7 @@ group("hardware_group") {
     "display:display_buffer_model",
     "display:display_composer_model",
     "gpu:firmware",
+    "gpu:firmware_g25p0",
     "gpu:mali-g610-ohos",
     "isp:isp",
     "mpp:mpp",
