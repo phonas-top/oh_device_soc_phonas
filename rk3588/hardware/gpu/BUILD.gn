@@ -31,6 +31,7 @@ ohos_prebuilt_shared_library("mali-g610-ohos") {
   # decoupling system.img and vendor.img
   install_images = [ chipset_base_dir ]
   relative_install_dir = "chipsetsdk"
+  innerapi_tags = [ "chipsetsdk" ]
   part_name = "rockchip_rk3588"
   install_enable = true
   symlink_target_name = [
