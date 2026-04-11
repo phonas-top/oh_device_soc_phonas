@@ -80,6 +80,7 @@ ohos_shared_library("libdrm_radeon") {
     "updater",
   ]
   relative_install_dir = "chipsetsdk"
+  innerapi_tags = [ "chipsetsdk" ]
   part_name = "x86_general"
 }
 
@@ -124,6 +125,7 @@ ohos_shared_library("libdrm_amdgpu") {
     "updater",
   ]
   relative_install_dir = "chipsetsdk"
+  innerapi_tags = [ "chipsetsdk" ]
   part_name = "x86_general"
 }
 
@@ -162,5 +164,6 @@ ohos_shared_library("libdrm_nouveau") {
     "updater",
   ]
   relative_install_dir = "chipsetsdk"
+  innerapi_tags = [ "chipsetsdk" ]
   part_name = "x86_general"
 }

@@ -77,6 +77,7 @@ ohos_prebuilt_shared_library("libgallium_dri") {
     part_name = "x86_general"
     install_images = [ vendor_base_dir ]
     relative_install_dir = "chipsetsdk"
+    innerapi_tags = [ "chipsetsdk" ]
     symlink_target_name = [
         "iris_dri.so",
         "crocus_dri.so",
@@ -94,6 +95,7 @@ ohos_prebuilt_shared_library("libvulkan_radeon") {
     part_name = "x86_general"
     install_images = [ vendor_base_dir ]
     relative_install_dir = "chipsetsdk"
+    innerapi_tags = [ "chipsetsdk" ]
 }
 
 ohos_prebuilt_etc("radeon_icd.x86_64") {

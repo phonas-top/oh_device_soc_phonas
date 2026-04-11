@@ -100,8 +100,8 @@ ohos_shared_library("libelf") {
         "//third_party/elfutils/libelf/elf_rawfile.c",
         "//third_party/elfutils/libelf/elf_readall.c",
         "//third_party/elfutils/libelf/elf_scnshndx.c",
-        # "//third_party/elfutils/libelf/elf_strptr.c",
-        "libelf/elf_strptr.c",
+        "//third_party/elfutils/libelf/elf_strptr.c",
+        # "libelf/elf_strptr.c",
         "//third_party/elfutils/libelf/elf_update.c",
         "//third_party/elfutils/libelf/elf_version.c",
         "//third_party/elfutils/libelf/gelf_checksum.c",
@@ -152,6 +152,7 @@ ohos_shared_library("libelf") {
         "//third_party/elfutils/libelf/libelf_crc32.c",
         "//third_party/elfutils/libelf/libelf_next_prime.c",
         "//third_party/elfutils/libelf/nlist.c",
+        "//third_party/elfutils/lib/eu-search.c",
   ]
  
   deps = [
@@ -164,5 +165,6 @@ ohos_shared_library("libelf") {
     "updater",
   ]
   relative_install_dir = "chipsetsdk"
+  innerapi_tags = [ "chipsetsdk" ]
   part_name = "x86_general"
 }
