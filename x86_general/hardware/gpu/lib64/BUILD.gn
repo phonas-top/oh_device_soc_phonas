@@ -19,6 +19,7 @@ ohos_prebuilt_shared_library("mesa_egl") {
     part_name = "x86_general"
     install_images = [ vendor_base_dir ]
     relative_install_dir = "chipsetsdk"
+    innerapi_tags = [ "chipsetsdk" ]
     symlink_target_name = [
         "libEGL_impl.so",
     ]
@@ -30,6 +31,7 @@ ohos_prebuilt_shared_library("mesa_gbm") {
     part_name = "x86_general"
     install_images = [ vendor_base_dir ]
     relative_install_dir = "chipsetsdk"
+    innerapi_tags = [ "chipsetsdk" ]
     symlink_target_name = [
         "libgbm.so.1",
         "libgbm.so",
@@ -42,6 +44,7 @@ ohos_prebuilt_shared_library("mesa_glapi") {
     part_name = "x86_general"
     install_images = [ vendor_base_dir ]
     relative_install_dir = "chipsetsdk"
+    innerapi_tags = [ "chipsetsdk" ]
     symlink_target_name = [
         "libglapi.so.0",
         "libglapi.so",
@@ -54,6 +57,7 @@ ohos_prebuilt_shared_library("mesa_glesv1") {
     part_name = "x86_general"
     install_images = [ vendor_base_dir ]
     relative_install_dir = "chipsetsdk"
+    innerapi_tags = [ "chipsetsdk" ]
     symlink_target_name = [
         "libGLESv1_impl.so",
     ]
@@ -65,6 +69,7 @@ ohos_prebuilt_shared_library("mesa_glesv2") {
     part_name = "x86_general"
     install_images = [ vendor_base_dir ]
     relative_install_dir = "chipsetsdk"
+    innerapi_tags = [ "chipsetsdk" ]
     symlink_target_name = [
         "libGLESv2_impl.so",
         "libGLESv3_impl.so",
