@@ -193,7 +193,6 @@ int32_t HdiGfxComposition::ClearRect(HdiLayer &src, HdiLayer &dst)
     HdiLayerBuffer *dstBuffer = dst.GetCurrentBuffer();
     DISPLAY_CHK_RETURN((dstBuffer == nullptr), DISPLAY_FAILURE, DISPLAY_LOGE("can not get client layer buffer"));
     InitGfxSurface(dstSurface, *dstBuffer);
-    src.WaitAcquireFence();
     IRect rect = src.GetLayerDisplayRect();
     DISPLAY_CHK_RETURN(mGfxFuncs == nullptr, DISPLAY_FAILURE, DISPLAY_LOGE("Rect: mGfxFuncs is null"));
     return mGfxFuncs->FillRect(&dstSurface, &rect, 0, &opt);

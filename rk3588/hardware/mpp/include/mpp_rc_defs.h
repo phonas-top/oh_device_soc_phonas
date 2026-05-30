@@ -1,10 +1,11 @@
 /*
- * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
+ * Copyright 2016 Rockchip Electronics Co. LTD
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *      http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -19,6 +20,14 @@
 #include "rk_venc_ref.h"
 
 #define MAX_CPB_REFS                    (8)
+
+typedef enum EncFrmType_e {
+    INTER_P_FRAME   = 0,
+    INTER_B_FRAME   = 1,
+    INTRA_FRAME     = 2,
+    INTER_VI_FRAME  = 3,
+    INTRA_RFH_FRAME = 4,
+} EncFrmType;
 
 /*
  * EncFrmStatus controls record the encoding frame status and also control
@@ -42,7 +51,18 @@ typedef union EncFrmStatus_u {
          * 1 - do not write the reconstructed frame pixel to memory
          */
         RK_U32          non_recn        : 1;
-        RK_U32          reserved0       : 2;
+
+        /*
+         * 0 - normal frame and normal dpb management
+         * 1 - save recon frame as first pass extra frame. Used in two pass mode
+         */
+        RK_U32          save_pass1      : 1;
+
+        /*
+         * 0 - use normal input source frame as input
+         * 1 - use the previously stored first pass recon frame as input frame
+         */
+        RK_U32          use_pass1       : 1;
 
         /* reference status flag */
         /*
@@ -112,7 +132,16 @@ typedef union EncFrmStatus_u {
          * When true currnet frame is force to encoded as software skip frame
          */
         RK_U32          force_pskip     : 1;
-        RK_U32          reserved1       : 3;
+
+        /*
+         * Current frame is intra refresh frame
+         */
+        RK_U32          is_i_refresh    : 1;
+        /*
+         * Current frame needs add recovery point prefix
+         */
+        RK_U32          is_i_recovery   : 1;
+        RK_U32          reserved1       : 1;
 
         /* reencode times */
         RK_U32          reencode_times  : 8;
@@ -151,8 +180,11 @@ typedef struct EncRcForceCfg_t {
  * hw   -> rc / hal bit_real / quality_real / madi / madp
  */
 typedef struct EncRcCommonInfo_t {
+    EncFrmType      frame_type;
+
     /* rc to hal */
     RK_S32          bit_target;
+    RK_S32          bit_target_fix;
     RK_S32          bit_max;
     RK_S32          bit_min;
 
@@ -167,7 +199,27 @@ typedef struct EncRcCommonInfo_t {
     RK_S32          madp;
 
     RK_U32          iblk4_prop; // scale 256
-    RK_S32          reserve[15];
+
+    RK_S64          sse;
+    RK_U32          lvl64_inter_num;
+    RK_U32          lvl32_inter_num;
+    RK_U32          lvl16_inter_num;
+    RK_U32          lvl8_inter_num;
+    RK_U32          lvl32_intra_num;
+    RK_U32          lvl16_intra_num;
+    RK_U32          lvl8_intra_num;
+    RK_U32          lvl4_intra_num;
+
+    RK_U32          motion_level;
+    RK_U32          complex_level;
+    RK_S32          complex_scene;
+    RK_S32          scene_mode;
+    RK_S32          last_scene_mode;
+
+    /* rc stats info: real time bits */
+    RK_S32          rt_bits;
+
+    RK_S32          reserve[4];
 } EncRcTaskInfo;
 
 typedef struct EncRcTask_s {

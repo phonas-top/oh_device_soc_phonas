@@ -1,10 +1,11 @@
 /*
- * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
+ * Copyright 2021 Rockchip Electronics Co. LTD
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *      http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -37,8 +38,6 @@ extern "C" {
 #error __SIZEOF_POINTER__ not 4 or 8
 #endif
 
-#define typeof  __typeof__
-
 struct hlist_node {
     struct hlist_node *next, **pprev;
 };
@@ -55,9 +54,9 @@ struct hlist_head {
 #define LIST_POISON2  ((void *) 0x200)
 
 #define WRITE_ONCE(var, val) \
-    (*((volatile typeof(val) *)(&(var))) = (val))
+    (*((volatile __typeof__(val) *)(&(var))) = (val))
 
-#define READ_ONCE(var) (*((volatile typeof(var) *)(&(var))))
+#define READ_ONCE(var) (*((volatile __typeof__(var) *)(&(var))))
 
 static inline void INIT_HLIST_NODE(struct hlist_node *h)
 {
@@ -72,7 +71,7 @@ static inline int hlist_unhashed(const struct hlist_node *h)
 
 static inline int hlist_empty(const struct hlist_head *h)
 {
-    return !h->first;
+    return !READ_ONCE(h->first);
 }
 
 static inline void __hlist_del(struct hlist_node *n)
@@ -81,9 +80,8 @@ static inline void __hlist_del(struct hlist_node *n)
     struct hlist_node **pprev = n->pprev;
 
     WRITE_ONCE(*pprev, next);
-    if (next) {
+    if (next)
         next->pprev = pprev;
-    }
 }
 
 static inline void hlist_del(struct hlist_node *n)
@@ -105,9 +103,8 @@ static inline void hlist_add_head(struct hlist_node *n, struct hlist_head *h)
 {
     struct hlist_node *first = h->first;
     n->next = first;
-    if (first) {
+    if (first)
         first->pprev = &n->next;
-    }
     WRITE_ONCE(h->first, n);
     n->pprev = &h->first;
 }
@@ -125,9 +122,9 @@ static inline void hlist_add_behind(struct hlist_node *n, struct hlist_node *pre
     n->next = prev->next;
     WRITE_ONCE(prev->next, n);
     n->pprev = &prev->next;
-    if (n->next) {
+
+    if (n->next)
         n->next->pprev  = &n->next;
-    }
 }
 
 static inline void hlist_add_fake(struct hlist_node *n)
@@ -150,52 +147,43 @@ static inline void hlist_move_list(struct hlist_head *old,
                                    struct hlist_head *_new)
 {
     _new->first = old->first;
-    if (_new->first) {
+    if (_new->first)
         _new->first->pprev = &_new->first;
-    }
     old->first = NULL;
 }
 
-#define hlist_entry(ptr, type, member) container_of(ptr, type, member)
+#define hlist_entry(ptr, type, member) container_of(ptr,type,member)
 
 #define hlist_for_each(pos, head) \
-    for ((pos) = (head)->first; (pos) ; pos = (pos)->next)
+    for (pos = (head)->first; pos ; pos = pos->next)
 
 #define hlist_for_each_safe(pos, n, head) \
-    for ((pos) = (head)->first; (pos) && ( {n = (pos)->next; 1;} ); \
-        pos = n)
+    for (pos = (head)->first; pos && ({ n = pos->next; 1; }); \
+         pos = n)
 
 #define hlist_entry_safe(ptr, type, member) \
-        ( {typeof(ptr)____ptr = (ptr); \
-        ____ptr ? hlist_entry(____ptr, type, member) : NULL; \
-    } )
+    ({ __typeof__(ptr) ____ptr = (ptr); \
+       ____ptr ? hlist_entry(____ptr, type, member) : NULL; \
+    })
 
-#define hlist_for_each_entry(pos, head, member) \
-    do { \
-        for ((pos) = hlist_entry_safe((head)->first, typeof(*(pos)), member); \
-            pos; \
-            pos = hlist_entry_safe((pos)->member.next, typeof(*(pos)), member)) \
-    } while (0)
+#define hlist_for_each_entry(pos, head, member)             \
+    for (pos = hlist_entry_safe((head)->first, __typeof__(*(pos)), member);\
+         pos;                           \
+         pos = hlist_entry_safe((pos)->member.next, __typeof__(*(pos)), member))
 
-#define hlist_for_each_entry_continue(pos, member) \
-    do { \
-        for ((pos) = hlist_entry_safe((pos)->member.next, typeof(*(pos)), member); \
-             pos;                           \
-             pos = hlist_entry_safe((pos)->member.next, typeof(*(pos)), member)) \
-    } while (0)
+#define hlist_for_each_entry_continue(pos, member)          \
+    for (pos = hlist_entry_safe((pos)->member.next, __typeof__(*(pos)), member);\
+         pos;                           \
+         pos = hlist_entry_safe((pos)->member.next, __typeof__(*(pos)), member))
 
-#define hlist_for_each_entry_from(pos, member) \
-    do { \
-        for (; pos; \
-            pos = hlist_entry_safe((pos)->member.next, typeof(*(pos)), member)) \
-    } while (0)
+#define hlist_for_each_entry_from(pos, member)              \
+    for (; pos;                         \
+         pos = hlist_entry_safe((pos)->member.next, __typeof__(*(pos)), member))
 
-#define hlist_for_each_entry_safe(pos, n, head, member) \
-    do { \
-    for ((pos) = hlist_entry_safe((head)->first, typeof(*(pos)), member); \
-        (pos) && ( {n = (pos)->member.next; 1;} ); \
-        (pos) = hlist_entry_safe(n, typeof(*(pos)), member)) \
-    } while (0)
+#define hlist_for_each_entry_safe(pos, n, head, member)         \
+    for (pos = hlist_entry_safe((head)->first, __typeof__(*pos), member);\
+         pos && ({ n = pos->member.next; 1; });         \
+         pos = hlist_entry_safe(n, __typeof__(*pos), member))
 
 #define DEFINE_HASHTABLE(name, bits) \
     struct hlist_head name[1 << (bits)] = \
@@ -204,7 +192,7 @@ static inline void hlist_move_list(struct hlist_head *old,
 #define DECLARE_HASHTABLE(name, bits) \
     struct hlist_head name[1 << (bits)]
 
-#define ARRAY_SIZE(x) (sizeof(x) / sizeof((x)[0]))
+#define ARRAY_SIZE(x) (sizeof(x) / sizeof(x[0]))
 
 #define ilog2(n) \
     ( \
@@ -281,7 +269,7 @@ static inline void hlist_move_list(struct hlist_head *old,
     (sizeof(val) <= 4 ? hash_32(val, bits) : hash_long(val, bits))
 
 #define hash_add(hashtable, node, key) \
-    hlist_add_head(node, &(hashtable)[hash_min(key, HASH_BITS(hashtable))])
+    hlist_add_head(node, &hashtable[hash_min(key, HASH_BITS(hashtable))])
 
 /**
  * hash_empty - check whether a hashtable is empty
@@ -300,9 +288,9 @@ static inline void hlist_move_list(struct hlist_head *old,
  * @member: the name of the hlist_node within the struct
  */
 #define hash_for_each(name, bkt, obj, member)                           \
-    for ((bkt) = 0, (obj) = NULL; (obj) == NULL && (bkt) < HASH_SIZE(name); \
+    for ((bkt) = 0, obj = NULL; obj == NULL && (bkt) < HASH_SIZE(name); \
          (bkt)++)                                                       \
-    hlist_for_each_entry((obj), &(name)[bkt], member)
+    hlist_for_each_entry(obj, &name[bkt], member)
 
 /**
  * hash_for_each_safe - iterate over a hashtable safe against removal of
@@ -314,12 +302,12 @@ static inline void hlist_move_list(struct hlist_head *old,
  * @member: the name of the hlist_node within the struct
  */
 #define hash_for_each_safe(name, bkt, tmp, obj, member)                 \
-    for ((bkt) = 0, (obj) = NULL; (obj) == NULL && (bkt) < HASH_SIZE(name); \
+    for ((bkt) = 0, obj = NULL; obj == NULL && (bkt) < HASH_SIZE(name); \
          (bkt)++)                                                       \
-    hlist_for_each_entry_safe((obj), (tmp), &(name)[bkt], (member))
+    hlist_for_each_entry_safe(obj, tmp, &name[bkt], member)
 
 #define hash_for_each_possible(name, obj, member, key) \
-    hlist_for_each_entry((obj), &(name)[hash_min((key), HASH_BITS(name))], (member))
+    hlist_for_each_entry(obj, &name[hash_min(key, HASH_BITS(name))], member)
 
 static inline RK_U32 hash_32(RK_U32 val, unsigned int bits)
 {
@@ -327,7 +315,7 @@ static inline RK_U32 hash_32(RK_U32 val, unsigned int bits)
     RK_U32 hash = val * GOLDEN_RATIO_32;
 
     /* High bits are more random, so use them. */
-    return hash >> (32 - bits); // (32 - bits)
+    return hash >> (32 - bits);
 }
 
 static inline RK_U32 __hash_32(RK_U32 val)
@@ -339,7 +327,7 @@ static inline RK_U32 hash_64(RK_U64 val, unsigned int bits)
 {
 #if __SIZEOF_POINTER__ == 8
     /* 64x64-bit multiply is efficient on all 64-bit processors */
-    return (val * GOLDEN_RATIO_64) >> (64 - bits);
+    return val * GOLDEN_RATIO_64 >> (64 - bits);
 #else
     /* Hash 64 bits using only 32x32-bit multiply. */
     return hash_32((RK_U32)val ^ ((val >> 32) * GOLDEN_RATIO_32), bits);
@@ -357,7 +345,7 @@ static inline RK_U32 hash32_ptr(const void *ptr)
     unsigned long val = (unsigned long)ptr;
 
 #if __SIZEOF_POINTER__ == 8
-    val ^= (val >> 32); // (val >> 32)
+    val ^= (val >> 32);
 #endif
     return (RK_U32)val;
 }
@@ -375,11 +363,10 @@ static inline bool __hash_empty(struct hlist_head *ht, unsigned int sz)
 {
     unsigned int i;
 
-    for (i = 0; i < sz; i++) {
-        if (!hlist_empty(&ht[i])) {
+    for (i = 0; i < sz; i++)
+        if (!hlist_empty(&ht[i]))
             return false;
-        }
-    }
+
     return true;
 }
 
@@ -396,4 +383,4 @@ static inline void hash_del(struct hlist_node *node)
 }
 #endif
 
-#endif
+#endif /*__MPP_HASH_H__*/

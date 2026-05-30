@@ -35,7 +35,7 @@
 #include "Rockchip_OSAL_Mutex.h"
 #include "Rockchip_OSAL_Log.h"
 
-#define MAX_RESOURCE_VIDEO_DEC 16
+#define MAX_RESOURCE_VIDEO_DEC 6
 #define MAX_RESOURCE_VIDEO_ENC 4
 
 /* Max allowable video scheduler component instance */

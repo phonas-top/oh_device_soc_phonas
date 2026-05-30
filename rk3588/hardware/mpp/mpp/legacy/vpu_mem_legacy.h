@@ -1,6 +1,5 @@
 /*
- *
- * Copyright 2015 Rockchip Electronics Co., LTD.
+ * Copyright 2015 Rockchip Electronics Co. LTD
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,14 +17,11 @@
 #define _VPU_MEM_H_
 
 #include "vpu_api.h"
-#include "hdi_mpp_mpi.h"
 
 typedef struct vpu_display_mem_pool_impl {
-    vpu_display_mem_pool_FIELDS;
+    vpu_display_mem_pool_FIELDS
     MppBufferGroup group;
     RK_S32 size;
 } vpu_display_mem_pool_impl;
 
-extern RKMppApi mRKMppApi;
-
-#endif // _VPU_MEM_H_
+#endif //_VPU_MEM_H_

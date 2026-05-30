@@ -302,64 +302,6 @@ static MPP_RET mpi_enc_gen_smart_gop_ref_cfg(MppEncRefCfg ref, RK_S32 gop_len, R
     return ret;
 }
 
-
-RK_S32 mpi_enc_width_default_stride(RK_S32 width, MppFrameFormat fmt)
-{
-    RK_S32 stride = 0;
-
-    switch (fmt & MPP_FRAME_FMT_MASK) {
-    case MPP_FMT_YUV420SP :
-    case MPP_FMT_YUV420SP_VU : {
-        stride = MPP_ALIGN(width, 8);
-    } break;
-    case MPP_FMT_YUV420P : {
-        /* NOTE: 420P need to align to 16 so chroma can align to 8 */
-        stride = MPP_ALIGN(width, 16);
-    } break;
-    case MPP_FMT_YUV422P:
-    case MPP_FMT_YUV422SP:
-    case MPP_FMT_YUV422SP_VU: {
-        /* NOTE: 422 need to align to 8 so chroma can align to 16 */
-        stride = MPP_ALIGN(width, 8);
-    } break;
-    case MPP_FMT_YUV444SP : {
-        stride = MPP_ALIGN(width, 8);
-    } break;
-    case MPP_FMT_RGB565:
-    case MPP_FMT_BGR565:
-    case MPP_FMT_RGB555:
-    case MPP_FMT_BGR555:
-    case MPP_FMT_RGB444:
-    case MPP_FMT_BGR444:
-    case MPP_FMT_YUV422_YUYV :
-    case MPP_FMT_YUV422_YVYU :
-    case MPP_FMT_YUV422_UYVY :
-    case MPP_FMT_YUV422_VYUY : {
-        /* NOTE: for vepu limitation */
-        stride = MPP_ALIGN(width, 8) * 2;
-    } break;
-    case MPP_FMT_RGB888 :
-    case MPP_FMT_BGR888 : {
-        /* NOTE: for vepu limitation */
-        stride = MPP_ALIGN(width, 8) * 3;
-    } break;
-    case MPP_FMT_RGB101010 :
-    case MPP_FMT_BGR101010 :
-    case MPP_FMT_ARGB8888 :
-    case MPP_FMT_ABGR8888 :
-    case MPP_FMT_BGRA8888 :
-    case MPP_FMT_RGBA8888 : {
-        /* NOTE: for vepu limitation */
-        stride = MPP_ALIGN(width, 8) * 4;
-    } break;
-    default : {
-        mpp_err_f("do not support type %d\n", fmt);
-    } break;
-    }
-
-    return stride;
-}
-
 /* ���˱������õ�һЩ����������ߣ�����ͼ���ʽ����������ʽ�ȣ�����������֪��ֱ����0
  * test_mpp_enc_cfg_setup�������Զ�����Ĭ�ϵĲ�����bps�� gop�Ȳ���
  */
@@ -384,7 +326,7 @@ static MPP_RET test_ctx_init(MpiEncTestData **data, MpiEncTestArgs *cmd)
     // get paramter from cmd
     p->width        = cmd->width;
     p->height       = cmd->height;
-    p->hor_stride   = mpi_enc_width_default_stride(cmd->width, cmd->format);
+    p->hor_stride   = MPP_ALIGN(cmd->width, 16); // 16:hor_stride
     p->ver_stride   = MPP_ALIGN(cmd->height, 16); // 16:ver_stride
     p->fmt          = cmd->format;
     p->type         = cmd->type;
@@ -402,25 +344,14 @@ static MPP_RET test_ctx_init(MpiEncTestData **data, MpiEncTestArgs *cmd)
         case MPP_FMT_YUV422_UYVY :
         case MPP_FMT_YUV422_VYUY :
         case MPP_FMT_YUV422P :
-        case MPP_FMT_YUV422SP : {
-            p->frame_size = MPP_ALIGN(p->hor_stride, 64) * MPP_ALIGN(p->ver_stride, 64) * 2;
-        }
-            break;
+        case MPP_FMT_YUV422SP :
         case MPP_FMT_RGB444 :
         case MPP_FMT_BGR444 :
         case MPP_FMT_RGB555 :
         case MPP_FMT_BGR555 :
         case MPP_FMT_RGB565 :
-        case MPP_FMT_BGR565 :
-        case MPP_FMT_RGB888 :
-        case MPP_FMT_BGR888 :
-        case MPP_FMT_RGB101010 :
-        case MPP_FMT_BGR101010 :
-        case MPP_FMT_ARGB8888 :
-        case MPP_FMT_ABGR8888 :
-        case MPP_FMT_BGRA8888 :
-        case MPP_FMT_RGBA8888 : {
-            p->frame_size = MPP_ALIGN(p->hor_stride, 64) * MPP_ALIGN(p->ver_stride, 64);
+        case MPP_FMT_BGR565 : {
+            p->frame_size = MPP_ALIGN(p->hor_stride, 64) * MPP_ALIGN(p->ver_stride, 64) * 2;
         }
             break;
         default: {

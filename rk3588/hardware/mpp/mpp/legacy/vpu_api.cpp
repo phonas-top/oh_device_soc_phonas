@@ -1,6 +1,5 @@
 /*
- *
- * Copyright 2015 Rockchip Electronics Co., LTD.
+ * Copyright 2015 Rockchip Electronics Co. LTD
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,33 +16,32 @@
 
 #define MODULE_TAG "vpu_api"
 
-#include "vpu_api.h"
-#include <cstring>
+#include <string.h>
 #include <dlfcn.h>
 #include <unistd.h>
-#include "hdf_log.h"
+
 #include "mpp_mem.h"
 #include "mpp_env.h"
+#include "mpp_debug.h"
 #include "mpp_common.h"
 #include "mpp_soc.h"
+
+#include "vpu_api.h"
 #include "vpu_api_legacy.h"
 #include "vpu_mem_legacy.h"
-#include "hdi_mpp_mpi.h"
-#include "securec.h"
-
-RKMppApi mRKMppApi;
 
 static RK_S32
 vpu_api_init(VpuCodecContext *ctx, RK_U8 *extraData, RK_U32 extra_size)
 {
-    HDF_LOGD("vpu_api_init in, extra_size: %d", extra_size);
-    if (ctx == nullptr) {
-        HDF_LOGE("%s vpu_api_init fail, input invalid", __func__);
+    vpu_api_dbg_func("vpu_api_init in, extra_size: %d", extra_size);
+
+    if (ctx == NULL) {
+        mpp_log("vpu_api_init fail, input invalid");
         return VPU_API_ERR_UNKNOW;
     }
     VpuApiLegacy* api = (VpuApiLegacy*)(ctx->vpuApiObj);
-    if (api == nullptr) {
-        HDF_LOGE("%s vpu_api_init fail, vpu api invalid", __func__);
+    if (api == NULL) {
+        mpp_log("vpu_api_init fail, vpu api invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
@@ -53,14 +51,14 @@ vpu_api_init(VpuCodecContext *ctx, RK_U8 *extraData, RK_U32 extra_size)
 static RK_S32
 vpu_api_decode(VpuCodecContext *ctx, VideoPacket_t *pkt, DecoderOut_t *aDecOut)
 {
-    if (ctx == nullptr) {
-        HDF_LOGE("%s vpu_api_decode fail, input invalid", __func__);
+    if (ctx == NULL) {
+        mpp_log("vpu_api_decode fail, input invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
     VpuApiLegacy* api = (VpuApiLegacy*)(ctx->vpuApiObj);
-    if (api == nullptr) {
-        HDF_LOGE("%s vpu_api_decode fail, vpu api invalid", __func__);
+    if (api == NULL) {
+        mpp_log("vpu_api_decode fail, vpu api invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
@@ -68,14 +66,14 @@ vpu_api_decode(VpuCodecContext *ctx, VideoPacket_t *pkt, DecoderOut_t *aDecOut)
 }
 static RK_S32 vpu_api_sendstream(VpuCodecContext *ctx, VideoPacket_t *pkt)
 {
-    if (ctx == nullptr) {
-        HDF_LOGE("%s vpu_api_decode fail, input invalid", __func__);
+    if (ctx == NULL) {
+        mpp_log("vpu_api_decode fail, input invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
     VpuApiLegacy* api = (VpuApiLegacy*)(ctx->vpuApiObj);
-    if (api == nullptr) {
-        HDF_LOGE("%s vpu_api_sendstream fail, vpu api invalid", __func__);
+    if (api == NULL) {
+        mpp_log("vpu_api_sendstream fail, vpu api invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
@@ -84,31 +82,31 @@ static RK_S32 vpu_api_sendstream(VpuCodecContext *ctx, VideoPacket_t *pkt)
 
 static RK_S32 vpu_api_getframe(VpuCodecContext *ctx, DecoderOut_t *aDecOut)
 {
-    if (ctx == nullptr) {
-        HDF_LOGE("%s vpu_api_decode fail, input invalid", __func__);
+    if (ctx == NULL) {
+        mpp_log("vpu_api_decode fail, input invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
     VpuApiLegacy* api = (VpuApiLegacy*)(ctx->vpuApiObj);
-    if (api == nullptr) {
-        HDF_LOGE("%s vpu_api_getframe fail, vpu api invalid", __func__);
+    if (api == NULL) {
+        mpp_log("vpu_api_getframe fail, vpu api invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
-    return api->decode_getoutframe(aDecOut);
+    return api->decode_getoutframe(ctx, aDecOut);
 }
 
 static RK_S32
 vpu_api_sendframe(VpuCodecContext *ctx, EncInputStream_t *aEncInStrm)
 {
-    if (ctx == nullptr) {
-        HDF_LOGE("%s vpu_api_decode fail, input invalid", __func__);
+    if (ctx == NULL) {
+        mpp_log("vpu_api_decode fail, input invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
     VpuApiLegacy* api = (VpuApiLegacy*)(ctx->vpuApiObj);
-    if (api == nullptr) {
-        HDF_LOGE("%s vpu_api_sendframe fail, vpu api invalid", __func__);
+    if (api == NULL) {
+        mpp_log("vpu_api_sendframe fail, vpu api invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
@@ -117,14 +115,14 @@ vpu_api_sendframe(VpuCodecContext *ctx, EncInputStream_t *aEncInStrm)
 
 static RK_S32 vpu_api_getstream(VpuCodecContext *ctx, EncoderOut_t *aEncOut)
 {
-    if (ctx == nullptr) {
-        HDF_LOGE("%s vpu_api_decode fail, input invalid", __func__);
+    if (ctx == NULL) {
+        mpp_log("vpu_api_decode fail, input invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
     VpuApiLegacy* api = (VpuApiLegacy*)(ctx->vpuApiObj);
-    if (api == nullptr) {
-        HDF_LOGE("%s vpu_api_getframe fail, vpu api invalid", __func__);
+    if (api == NULL) {
+        mpp_log("vpu_api_getframe fail, vpu api invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
@@ -135,14 +133,14 @@ static RK_S32
 vpu_api_encode(VpuCodecContext *ctx, EncInputStream_t *aEncInStrm,
                EncoderOut_t *aEncOut)
 {
-    if (ctx == nullptr) {
-        HDF_LOGE("%s vpu_api_encode fail, input invalid", __func__);
+    if (ctx == NULL) {
+        mpp_log("vpu_api_encode fail, input invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
     VpuApiLegacy* api = (VpuApiLegacy*)(ctx->vpuApiObj);
-    if (api == nullptr) {
-        HDF_LOGE("%s vpu_api_encode fail, vpu api invalid", __func__);
+    if (api == NULL) {
+        mpp_log("vpu_api_encode fail, vpu api invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
@@ -151,14 +149,15 @@ vpu_api_encode(VpuCodecContext *ctx, EncInputStream_t *aEncInStrm,
 
 static RK_S32 vpu_api_flush(VpuCodecContext *ctx)
 {
-    if (ctx == nullptr) {
-        HDF_LOGE("%s vpu_api_encode fail, input invalid", __func__);
+
+    if (ctx == NULL) {
+        mpp_log("vpu_api_encode fail, input invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
     VpuApiLegacy* api = (VpuApiLegacy*)(ctx->vpuApiObj);
-    if (api == nullptr) {
-        HDF_LOGE("%s vpu_api_flush fail, vpu api invalid", __func__);
+    if (api == NULL) {
+        mpp_log("vpu_api_flush fail, vpu api invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
@@ -168,32 +167,32 @@ static RK_S32 vpu_api_flush(VpuCodecContext *ctx)
 static RK_S32
 vpu_api_control(VpuCodecContext *ctx, VPU_API_CMD cmdType, void *param)
 {
-    if (ctx == nullptr) {
-        HDF_LOGE("%s vpu_api_decode fail, input invalid", __func__);
+    if (ctx == NULL) {
+        mpp_log("vpu_api_decode fail, input invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
     VpuApiLegacy* api = (VpuApiLegacy*)(ctx->vpuApiObj);
-    if (api == nullptr) {
-        HDF_LOGE("%s vpu_api_decode fail, vpu api invalid", __func__);
+    if (api == NULL) {
+        mpp_log("vpu_api_decode fail, vpu api invalid");
         return VPU_API_ERR_UNKNOW;
     }
 
-    HDF_LOGD("enter");
+    vpu_api_dbg_func("enter\n");
     switch (cmdType) {
-        case VPU_API_SET_VPUMEM_CONTEXT: {
-            vpu_display_mem_pool_impl *p_mempool =
-                (vpu_display_mem_pool_impl *)param;
+    case VPU_API_SET_VPUMEM_CONTEXT: {
+        vpu_display_mem_pool_impl *p_mempool =
+            (vpu_display_mem_pool_impl *)param;
 
         param = (void*)p_mempool->group;
         break;
-        }
-        default: {
-            break;
-        }
+    }
+    default: {
+        break;
+    }
     }
 
-    HDF_LOGD("pass to mpi");
+    vpu_api_dbg_func("pass to mpi\n");
     return api->control(ctx, cmdType, param);
 }
 
@@ -204,16 +203,18 @@ static const char *codec_paths[] = {
     "/usr/lib/librk_codec.so",
 };
 
-class VpulibDlsym {
+class VpulibDlsym
+{
 public:
     void *rkapi_hdl;
     RK_S32 (*rkvpu_open_cxt)(VpuCodecContext **ctx);
     RK_S32 (*rkvpu_close_cxt)(VpuCodecContext **ctx);
     VpulibDlsym() :
-    rkapi_hdl(nullptr),
-    rkvpu_open_cxt(nullptr),
-    rkvpu_close_cxt(nullptr) {
+        rkapi_hdl(NULL),
+        rkvpu_open_cxt(NULL),
+        rkvpu_close_cxt(NULL) {
         RK_U32 i;
+
         for (i = 0; i < MPP_ARRAY_ELEMS(codec_paths); i++) {
             rkapi_hdl = dlopen(codec_paths[i], RTLD_LAZY | RTLD_GLOBAL);
             if (rkapi_hdl)
@@ -221,19 +222,18 @@ public:
         }
 
         if (rkapi_hdl) {
-            rkvpu_open_cxt  = (RK_S32 (*)(VpuCodecContext **ctx)) \
-                                dlsym(rkapi_hdl, "vpu_open_context");
-            rkvpu_close_cxt = (RK_S32 (*)(VpuCodecContext **ctx)) \
-                                dlsym(rkapi_hdl, "vpu_close_context");
-            HDF_LOGI("dlopen vpu lib %s success", codec_paths[i]);
+            rkvpu_open_cxt  = (RK_S32 (*)(VpuCodecContext **ctx))
+                              dlsym(rkapi_hdl, "vpu_open_context");
+            rkvpu_close_cxt = (RK_S32 (*)(VpuCodecContext **ctx))
+                              dlsym(rkapi_hdl, "vpu_close_context");
+            mpp_log("dlopen vpu lib %s success\n", codec_paths[i]);
         }
     }
 
-    ~VpulibDlsym()
-    {
+    ~VpulibDlsym() {
         if (rkapi_hdl) {
             dlclose(rkapi_hdl);
-            rkapi_hdl = nullptr;
+            rkapi_hdl = NULL;
         }
     }
 };
@@ -262,12 +262,11 @@ static RK_S32 close_orign_vpu(VpuCodecContext **ctx)
 }
 
 /*
- * old libvpu path will input a nullptr pointer in *ctx
- * new libvpu path will input non-nullptr pointer in *ctx
+ * old libvpu path will input a NULL pointer in *ctx
+ * new libvpu path will input non-NULL pointer in *ctx
  */
 RK_S32 vpu_open_context(VpuCodecContext **ctx)
 {
-    GetMppAPI(&mRKMppApi);
     VpuCodecContext *s = *ctx;
     RK_S32 ret = -1;
     RK_U32 force_original = 0;
@@ -278,16 +277,16 @@ RK_S32 vpu_open_context(VpuCodecContext **ctx)
     OMX_RK_VIDEO_CODINGTYPE videoCoding = OMX_RK_VIDEO_CodingUnused;
     RK_U32 width = 0;
     RK_U32 height = 0;
-    void  *extradata = nullptr;
+    void  *extradata = NULL;
     RK_S32 extradata_size = 0;
     EXtraCfg_t extra_cfg;
-    memset_s(&extra_cfg, sizeof(EXtraCfg_t), 0, sizeof(EXtraCfg_t));
+    memset(&extra_cfg, 0, sizeof(EXtraCfg_t));
 
-    (*(mRKMppApi.HdiMppEnvGetU32))("vpu_api_debug", &vpu_api_debug, 0);
-    HDF_LOGD("enter");
+    mpp_env_get_u32("vpu_api_debug", &vpu_api_debug, 0);
+    vpu_api_dbg_func("enter\n");
 
-    (*(mRKMppApi.HdiMppEnvGetU32))("use_original", &force_original, 0);
-    (*(mRKMppApi.HdiMppEnvGetU32))("use_mpp_mode", &force_mpp_mode, 0);
+    mpp_env_get_u32("use_original", &force_original, 0);
+    mpp_env_get_u32("use_mpp_mode", &force_mpp_mode, 0);
 
     /* if there is no original vpuapi library force to mpp path */
     if (check_orign_vpu())
@@ -313,14 +312,14 @@ RK_S32 vpu_open_context(VpuCodecContext **ctx)
             /* otherwise use original vpuapi path */
             use_mpp = 0;
         }
-    } else if (nullptr == s) {
+    } else if (NULL == s) {
         /* caller is original vpuapi path. Force use original vpuapi path */
         use_mpp = 0;
     } else {
         if (s->videoCoding == OMX_RK_VIDEO_CodingAVC
-            && s->codecType == CODEC_DECODER && s->width <= 1920 // width 1920
-            && s->height <= 1088 && !s->extra_cfg.mpp_mode // height 1088
-            && !strstr((*(mRKMppApi.Hdimpp_get_soc_name))(), "rk3399")) {
+            && s->codecType == CODEC_DECODER && s->width <= 1920
+            && s->height <= 1088 && !s->extra_cfg.mpp_mode
+            && mpp_get_soc_type() != ROCKCHIP_SOC_RK3399) {
             /* H.264 smaller than 1080p use original vpuapi library for better error process */
             // NOTE: rk3399 need better performance
             use_mpp = 0;
@@ -330,7 +329,7 @@ RK_S32 vpu_open_context(VpuCodecContext **ctx)
                               ? (MPP_CTX_ENC) : (MPP_CTX_BUTT);
             MppCodingType coding = (MppCodingType)s->videoCoding;
 
-            if (MPP_OK == (*(mRKMppApi.HdiMppCheckSupportFormat))(type, coding)) {
+            if (MPP_OK == mpp_check_support_format(type, coding)) {
                 /* If current mpp can support this format use mpp */
                 use_mpp = 1;
             } else {
@@ -354,11 +353,11 @@ RK_S32 vpu_open_context(VpuCodecContext **ctx)
         extra_cfg       = s->extra_cfg;
 
         free(s);
-        s = nullptr;
+        s = NULL;
     }
 
     if (!use_mpp) {
-        HDF_LOGI("use vpuapi path");
+        vpu_api_dbg_func("use vpuapi path\n");
 
         ret = open_orign_vpu(&s);
         if (!ret && s) {
@@ -367,9 +366,9 @@ RK_S32 vpu_open_context(VpuCodecContext **ctx)
             extra_cfg.ori_vpu = 1;
         }
     } else {
-        HDF_LOGI("use mpp path");
+        vpu_api_dbg_func("use mpp path\n");
 
-        s = (VpuCodecContext*)(*(mRKMppApi.Hdimpp_osal_calloc))(__FUNCTION__, sizeof(VpuCodecContext));
+        s = mpp_calloc(VpuCodecContext, 1);
         if (s) {
             s->enableparsing = 1;
 
@@ -392,12 +391,12 @@ RK_S32 vpu_open_context(VpuCodecContext **ctx)
 
                 ret = 0;
             } else {
-                HDF_LOGE("%s Vpu api object has not been properly allocated", __func__);
+                mpp_err("Vpu api object has not been properly allocated");
                 mpp_free(s);
-                s = nullptr;
+                s = NULL;
             }
         } else {
-            HDF_LOGE("%s Input context has not been properly allocated", __func__);
+            mpp_err("Input context has not been properly allocated");
         }
     }
 
@@ -412,23 +411,23 @@ RK_S32 vpu_open_context(VpuCodecContext **ctx)
     }
     *ctx = s;
 
-    HDF_LOGD("leave");
+    vpu_api_dbg_func("leave\n");
     return ret;
 }
 
 RK_S32 vpu_close_context(VpuCodecContext **ctx)
 {
-    HDF_LOGD("enter");
+    vpu_api_dbg_func("enter\n");
     VpuCodecContext *s = *ctx;
     RK_S32 ret = -1;
     RK_U32 force_original = 0;
 
-    (*(mRKMppApi.HdiMppEnvGetU32))("force_original", &force_original, 0);
+    mpp_env_get_u32("force_original", &force_original, 0);
 
     if (s) {
         if (s->extra_cfg.ori_vpu) {
             ret = close_orign_vpu(ctx);
-            HDF_LOGD("org vpu_close_context ok");
+            mpp_log("org vpu_close_context ok");
         } else {
             if (s->flush)
                 s->flush(s);
@@ -436,24 +435,25 @@ RK_S32 vpu_close_context(VpuCodecContext **ctx)
             VpuApiLegacy* api = (VpuApiLegacy*)(s->vpuApiObj);
             if (s->vpuApiObj) {
                 delete api;
-                s->vpuApiObj = nullptr;
+                s->vpuApiObj = NULL;
             }
 
             if (s->extradata_size > 0) {
                 s->extradata_size = 0;
-                s->extradata = nullptr;
+                s->extradata = NULL;
             }
 
-            if (s->private_data) {
-                (*(mRKMppApi.Hdimpp_osal_free))(__FUNCTION__, s->private_data);
-            }
-            (*(mRKMppApi.Hdimpp_osal_free))(__FUNCTION__, s);
+            if (s->private_data)
+                mpp_free(s->private_data);
+
+            mpp_free(s);
             ret = 0;
         }
 
-        *ctx = s = nullptr;
+        *ctx = s = NULL;
     }
-    HDF_LOGD("leave");
+
+    vpu_api_dbg_func("leave\n");
 
     return ret;
 }

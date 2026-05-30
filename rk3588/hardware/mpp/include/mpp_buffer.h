@@ -1,10 +1,11 @@
 /*
- * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
+ * Copyright 2015 Rockchip Electronics Co. LTD
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *      http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -47,7 +48,7 @@
  *
  * 3. buffer allocator management
  *    this part is for allocator on different os, it does not have user interface
- *    it will support normal buffer, ion buffer, Linux v4l2 vb2 buffer
+ *    it will support normal buffer, Android ion buffer, Linux v4l2 vb2 buffer
  *    user can only use MppBufferType to choose.
  *
  */
@@ -116,15 +117,20 @@ typedef enum {
  * the mpp buffer has serval types:
  *
  * normal   : normal malloc buffer for unit test or hardware simulation
- * ion      : use ion device under Linux, MppBuffer will encapsulte ion file handle
+ * ion      : use ion device under Android/Linux, MppBuffer will encapsulte ion file handle
  * ext_dma  : the DMABUF(DMA buffers) come from the application
  * drm      : use the drm device interface for memory management
+ *
+ * MPP default allocator select priority for kernel above 5.10:
+ * MPP_BUFFER_TYPE_DMA_HEAP > MPP_BUFFER_TYPE_DRM > MPP_BUFFER_TYPE_ION
+ * MPP_BUFFER_TYPE_EXT_DMA is only used for general external dma_buf fd import.
  */
 typedef enum {
     MPP_BUFFER_TYPE_NORMAL,
     MPP_BUFFER_TYPE_ION,
     MPP_BUFFER_TYPE_EXT_DMA,
     MPP_BUFFER_TYPE_DRM,
+    MPP_BUFFER_TYPE_DMA_HEAP,
     MPP_BUFFER_TYPE_BUTT,
 } MppBufferType;
 
@@ -135,19 +141,26 @@ typedef enum {
  * 16 high bits of MppBufferType are used in flags
  *
  * eg:
- * DRM CMA buffer : MPP_BUFFER_TYPE_DRM | MPP_BUFFER_FLAGS_CONTIG
- *                  = 0x00010003
- * DRM SECURE buffer: MPP_BUFFER_TYPE_DRM | MPP_BUFFER_FLAGS_SECURE
- *                  = 0x00080003
+ * DMA_HEAP CMA buffer  : MPP_BUFFER_TYPE_DMA_HEAP | MPP_BUFFER_FLAGS_CONTIG
+ *                      = 0x00010004
+ * DRM SECURE buffer    : MPP_BUFFER_TYPE_DRM | MPP_BUFFER_FLAGS_SECURE
+ *                      = 0x00080003
+ *
+ * The dma buffer source can also be set by format: flags | type.
+ * dma buffer source flags:
+ * MPP_BUFFER_FLAGS_CONTIG means cma
+ * MPP_BUFFER_FLAGS_CACHABLE means cachable
+ * MPP_BUFFER_FLAGS_DMA32 means dma32
  *
  * flags originate from drm_rockchip_gem_mem_type
  */
-
-#define MPP_BUFFER_FLAGS_MASK           0x000f0000      // ROCKCHIP_BO_MASK << 16
-#define MPP_BUFFER_FLAGS_CONTIG         0x00010000      // ROCKCHIP_BO_CONTIG << 16
-#define MPP_BUFFER_FLAGS_CACHABLE       0x00020000      // ROCKCHIP_BO_CACHABLE << 16
-#define MPP_BUFFER_FLAGS_WC             0x00040000      // ROCKCHIP_BO_WC << 16
-#define MPP_BUFFER_FLAGS_SECURE         0x00080000      // ROCKCHIP_BO_SECURE << 16
+#define MPP_BUFFER_FLAGS_MASK           0x003f0000      //ROCKCHIP_BO_MASK << 16
+#define MPP_BUFFER_FLAGS_CONTIG         0x00010000      //ROCKCHIP_BO_CONTIG << 16
+#define MPP_BUFFER_FLAGS_CACHABLE       0x00020000      //ROCKCHIP_BO_CACHABLE << 16
+#define MPP_BUFFER_FLAGS_WC             0x00040000      //ROCKCHIP_BO_WC << 16
+#define MPP_BUFFER_FLAGS_SECURE         0x00080000      //ROCKCHIP_BO_SECURE << 16
+#define MPP_BUFFER_FLAGS_ALLOC_KMAP     0x00100000      //ROCKCHIP_BO_ALLOC_KMAP << 16
+#define MPP_BUFFER_FLAGS_DMA32          0x00200000      //ROCKCHIP_BO_DMA32 << 16
 
 /*
  * MppBufferInfo variable's meaning is different in different MppBufferType
@@ -198,7 +211,7 @@ typedef struct MppBufferInfo_t {
  * mpp_buffer_commit usage:
  *
  * Add a external buffer info to group. This buffer will be on unused status.
- * Typical usage is on MediaPlayer gralloc Graphic buffer then commit these buffer
+ * Typical usage is on Android. MediaPlayer gralloc Graphic buffer then commit these buffer
  * to decoder's buffer group. Then decoder will recycle these buffer and return buffer reference
  * to MediaPlayer for display.
  *
@@ -256,11 +269,29 @@ typedef struct MppBufferInfo_t {
 #define mpp_buffer_set_offset(buffer, offset) \
         mpp_buffer_set_offset_with_caller(buffer, offset, __FUNCTION__)
 
+#define mpp_buffer_sync_begin(buffer) \
+        mpp_buffer_sync_begin_f(buffer, 0, __FUNCTION__)
+#define mpp_buffer_sync_end(buffer) \
+        mpp_buffer_sync_end_f(buffer, 0, __FUNCTION__)
+#define mpp_buffer_sync_partial_begin(buffer, offset, length) \
+        mpp_buffer_sync_partial_begin_f(buffer, 0, offset, length, __FUNCTION__)
+#define mpp_buffer_sync_partial_end(buffer, offset, length) \
+        mpp_buffer_sync_partial_end_f(buffer, 0, offset, length, __FUNCTION__)
+
+#define mpp_buffer_sync_ro_begin(buffer) \
+        mpp_buffer_sync_begin_f(buffer, 1, __FUNCTION__)
+#define mpp_buffer_sync_ro_end(buffer) \
+        mpp_buffer_sync_end_f(buffer, 1, __FUNCTION__)
+#define mpp_buffer_sync_ro_partial_begin(buffer, offset, length) \
+        mpp_buffer_sync_partial_begin_f(buffer, 1, offset, length, __FUNCTION__)
+#define mpp_buffer_sync_ro_partial_end(buffer, offset, length) \
+        mpp_buffer_sync_partial_end_f(buffer, 1, offset, length, __FUNCTION__)
+
 #define mpp_buffer_group_get_internal(group, type, ...) \
-        mpp_buffer_group_get(group, type, MPP_BUFFER_INTERNAL, MODULE_TAG, __FUNCTION__)
+        mpp_buffer_group_get(group, (MppBufferType)(type), MPP_BUFFER_INTERNAL, MODULE_TAG, __FUNCTION__)
 
 #define mpp_buffer_group_get_external(group, type, ...) \
-        mpp_buffer_group_get(group, type, MPP_BUFFER_EXTERNAL, MODULE_TAG, __FUNCTION__)
+        mpp_buffer_group_get(group, (MppBufferType)(type), MPP_BUFFER_EXTERNAL, MODULE_TAG, __FUNCTION__)
 
 #ifdef __cplusplus
 extern "C" {
@@ -293,6 +324,18 @@ MPP_RET mpp_buffer_set_index_with_caller(MppBuffer buffer, int index, const char
 size_t  mpp_buffer_get_offset_with_caller(MppBuffer buffer, const char *caller);
 MPP_RET mpp_buffer_set_offset_with_caller(MppBuffer buffer, size_t offset, const char *caller);
 
+/**
+ * @brief MppBuffer cache operation function
+ * @param buffer The MppBuffer to run the cache operation
+ * @param ro for readonly option
+ * @param offset partial sync data start offset
+ * @param length partial sync data length
+ */
+MPP_RET mpp_buffer_sync_begin_f(MppBuffer buffer, RK_S32 ro, const char* caller);
+MPP_RET mpp_buffer_sync_end_f(MppBuffer buffer, RK_S32 ro, const char* caller);
+MPP_RET mpp_buffer_sync_partial_begin_f(MppBuffer buffer, RK_S32 ro, RK_U32 offset, RK_U32 length, const char* caller);
+MPP_RET mpp_buffer_sync_partial_end_f(MppBuffer buffer, RK_S32 ro, RK_U32 offset, RK_U32 length, const char* caller);
+
 MPP_RET mpp_buffer_group_get(MppBufferGroup *group, MppBufferType type, MppBufferMode mode,
                              const char *tag, const char *caller);
 MPP_RET mpp_buffer_group_put(MppBufferGroup group);
@@ -308,11 +351,11 @@ MppBufferType mpp_buffer_group_type(MppBufferGroup group);
  */
 MPP_RET mpp_buffer_group_limit_config(MppBufferGroup group, size_t size, RK_S32 count);
 
-RK_U32 mpp_buffer_total_now(void);
-RK_U32 mpp_buffer_total_max(void);
+RK_U32 mpp_buffer_total_now();
+RK_U32 mpp_buffer_total_max();
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* __MPP_BUFFER_H__ */
+#endif /*__MPP_BUFFER_H__*/

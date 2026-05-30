@@ -34,6 +34,14 @@
         "sub_component": [
           "//device/soc/opc/rk3588/hardware:hardware_group"
         ],
+        "inner_kits": [
+          {
+            "name": "//device/soc/opc/rk3588/hardware/mpp:libmpp"
+          },
+          {
+            "name": "//device/soc/opc/rk3588/hardware/rga:librga"
+          }
+        ],
         "test": []
       }
     }

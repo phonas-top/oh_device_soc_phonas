@@ -16,6 +16,7 @@ import("//build/ohos.gni")
 group("gpu-libs") {
     deps = [
         "lib64:mesa3d-lib",
+        # "lib64_25:mesa3d-lib",
         "third_party/libdrm:libdrm_amdgpu",
         "third_party/libdrm:libdrm_nouveau",
         "third_party/elfutils:libelf",

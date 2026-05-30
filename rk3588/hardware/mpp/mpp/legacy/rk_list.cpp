@@ -1,35 +1,26 @@
-/*
- *
- * Copyright 2015 Rockchip Electronics Co., LTD.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+#define ALOG_TAG "rk_list"
 
-#define ALOG_TAG "RK_LIST"
+#include <errno.h>
+#include <string.h>
+#include <stdlib.h>
+
 #include "rk_list.h"
-#include <mpp_log.h>
-#include <cerrno>
-#include <cstring>
-#include "hdf_log.h"
-#include "securec.h"
+#include "mpp_log.h"
 
+//#define _RK_LIST_DEUBG
 #define _RK_LIST_ERROR
+
 #ifdef _RK_LIST_DEUBG
 #define LIST_DEBUG(fmt, ...) mpp_log(fmt, ## __VA_ARGS__)
 #else
 #define LIST_DEBUG(fmt, ...) /* not debugging: nothing */
 #endif
 
+#ifdef _RK_LIST_ERROR
+#define LIST_ERROR(fmt, ...) mpp_err(fmt, ## __VA_ARGS__)
+#else
+#define LIST_ERROR(fmt, ...)
+#endif
 
 typedef struct rk_list_node {
     rk_list_node*   prev;
@@ -56,11 +47,9 @@ static rk_list_node* create_list(void *data, RK_S32 size, RK_U32 key)
     if (node) {
         void *dst = (void*)(node + 1);
         list_node_init_with_key_and_size(node, key, size);
-        if (memcpy_s(dst, size, data, size) != EOK) {
-            HDF_LOGE("memcpy_s no");
-        }
+        memcpy(dst, data, size);
     } else {
-        HDF_LOGE("failed to allocate list node");
+        LIST_ERROR("failed to allocate list node");
     }
     return node;
 }
@@ -123,15 +112,11 @@ static void release_list(rk_list_node*node, void *data, RK_S32 size)
 {
     void *src = (void*)(node + 1);
     if (node->size == size) {
-        if (memcpy_s(data, size, src, size) != EOK) {
-            HDF_LOGE("memcpy_s no");
-        }
+        memcpy(data, src, size);
     } else {
-        HDF_LOGE("node size check failed when release_list");
+        LIST_ERROR("node size check failed when release_list");
         size = (size < node->size) ? (size) : (node->size);
-        if (memcpy_s(data, size, src, size) != EOK) {
-            HDF_LOGE("memcpy_s no");
-        }
+        memcpy(data, src, size);
     }
     free(node);
 }
@@ -242,8 +227,8 @@ RK_S32 rk_list::flush()
 }
 
 rk_list::rk_list(node_destructor func)
-    : destroy(nullptr),
-      head(nullptr),
+    : destroy(NULL),
+      head(NULL),
       count(0)
 {
     pthread_mutexattr_t attr;
@@ -253,8 +238,8 @@ rk_list::rk_list(node_destructor func)
     pthread_mutexattr_destroy(&attr);
     destroy = func;
     head = (rk_list_node*)malloc(sizeof(rk_list_node));
-    if (nullptr == head) {
-        HDF_LOGE("failed to allocate list header");
+    if (NULL == head) {
+        LIST_ERROR("failed to allocate list header");
     } else {
         list_node_init_with_key_and_size(head, 0, 0);
     }
@@ -264,8 +249,8 @@ rk_list::~rk_list()
 {
     flush();
     if (head) free(head);
-    head = nullptr;
-    destroy = nullptr;
+    head = NULL;
+    destroy = NULL;
     pthread_mutex_destroy(&mutex);
 }
 
@@ -287,7 +272,7 @@ static int rk_list_fifo_test(rk_list *list_0)
     int count;
     VPUMemLinear_t m;
     for (count = 0; count < COUNT_ADD; count++) {
-        err |= VPUMallocLinear(&m, 100); // 100 size
+        err |= VPUMallocLinear(&m, 100);
         if (err) {
             printf("VPUMallocLinear in rk_list_fifo_test\n");
             break;
@@ -333,7 +318,7 @@ static int rk_list_filo_test(rk_list *list_0)
                 break;
             }
         } else {
-            err |= VPUMallocLinear(&m, 100); // 100 size
+            err |= VPUMallocLinear(&m, 100);
             if (err) {
                 printf("VPUMallocLinear in rk_list_filo_test\n");
                 break;
@@ -366,7 +351,7 @@ void *rk_list_test_loop_0(void *pdata)
     } else {
         printf("thread: test done and found no err\n");
     }
-    return nullptr;
+    return NULL;
 }
 
 int rk_list_test_0()
@@ -412,14 +397,14 @@ RK_LIST_TEST_FUNC test_func[TOTAL_RK_LIST_TEST_COUNT] = {
 int main(int argc, char *argv[])
 {
     int i, start = 0, end = 0;
-    if (argc < 2) { // 2 Conditions
+    if (argc < 2) {
         end = TOTAL_RK_LIST_TEST_COUNT;
-    } else if (argc == 2) { // 2 Conditions
+    } else if (argc == 2) {
         start = atoi(argv[1]);
         end   = start + 1;
-    } else if (argc == 3) { // 3 Conditions
+    } else if (argc == 3) {
         start = atoi(argv[1]);
-        end   = atoi(argv[2]); // argv 2
+        end   = atoi(argv[2]);
     } else {
         printf("too many argc %d\n", argc);
         return -1;

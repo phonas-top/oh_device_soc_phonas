@@ -1,6 +1,5 @@
 /*
- *
- * Copyright 2015 Rockchip Electronics Co., LTD.
+ * Copyright 2015 Rockchip Electronics Co. LTD
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,7 +17,7 @@
 #ifndef __VPU_API_LEGACY_H__
 #define __VPU_API_LEGACY_H__
 
-#include <cstdio>
+#include <stdio.h>
 
 #include "vpu_api.h"
 #include "rk_mpi.h"
@@ -47,7 +46,8 @@ typedef enum {
     INPUT_FORMAT_MAP,
 } PerformCmd;
 
-class VpuApiLegacy {
+class VpuApiLegacy
+{
 public:
     VpuApiLegacy();
     ~VpuApiLegacy();
@@ -57,7 +57,7 @@ public:
 
     RK_S32 decode(VpuCodecContext *ctx, VideoPacket_t *pkt, DecoderOut_t *aDecOut);
     RK_S32 decode_sendstream(VideoPacket_t *pkt);
-    RK_S32 decode_getoutframe(DecoderOut_t *aDecOut);
+    RK_S32 decode_getoutframe(VpuCodecContext *ctx, DecoderOut_t *aDecOut);
     RK_S32 preProcessPacket(VpuCodecContext *ctx, VideoPacket_t *pkt);
 
     RK_S32 encode(VpuCodecContext *ctx, EncInputStream_t *aEncInStrm, EncoderOut_t *aEncOut);
@@ -66,6 +66,9 @@ public:
 
     RK_S32 perform(PerformCmd cmd, RK_S32 *data);
     RK_S32 control(VpuCodecContext *ctx, VPU_API_CMD cmd, void *param);
+
+public:
+    FrameRdyCB frm_rdy_cb;
 
 private:
     VPU_GENERIC vpug;
@@ -78,6 +81,8 @@ private:
     /* encoder parameters */
     MppBufferGroup memGroup;
     MppFrameFormat format;
+
+    RK_U32 mInputTimeOutMs;
 
     RK_S32 fd_input;
     RK_S32 fd_output;
@@ -93,6 +98,8 @@ private:
     /* for mlvec */
     VpuApiMlvec mlvec;
     VpuApiMlvecDynamicCfg mlvec_dy_cfg;
+
+    RK_S32 dec_out_frm_struct_type;
 };
 
-#endif /* __VPU_API_LEGACY_H__ */
+#endif /*__VPU_API_LEGACY_H__*/

@@ -1,10 +1,11 @@
 /*
- * Copyright (c) 2021 Rockchip Electronics Co., Ltd.
+ * Copyright 2015 Rockchip Electronics Co. LTD
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *      http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -13,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef MPP_RUNTIME
-#define MPP_RUNTIME
+#ifndef __MPP_RUNTIME__
+#define __MPP_RUNTIME__
 
 #include "mpp_buffer.h"
 
@@ -32,4 +33,5 @@ RK_U32 mpp_rt_allcator_is_valid(MppBufferType type);
 }
 #endif
 
-#endif /* __MPP_RUNTIME__ */
+#endif /*__MPP_RUNTIME__*/
+

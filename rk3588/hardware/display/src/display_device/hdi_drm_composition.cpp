@@ -123,7 +123,6 @@ int32_t HdiDrmComposition::ApplyPlane(HdiDrmLayer &layer,
     int ret;
     int fenceFd = layer.GetAcquireFenceFd();
     int propId = drmPlane.GetPropFenceInId();
-    hlayer.WaitAcquireFence();
     HdiLayerBuffer *layerBuffer = hlayer.GetCurrentBuffer();
     int32_t bufferW = layerBuffer->GetWight();
     int32_t bufferH = layerBuffer->GetHeight();
@@ -315,7 +314,7 @@ int32_t HdiDrmComposition::Apply(bool modeSet)
     DISPLAY_CHK_RETURN((ret < 0), DISPLAY_FAILURE,
         DISPLAY_LOGE("can not add the active prop errno %{public}d", errno));
 
-    uint32_t flags = DRM_MODE_ATOMIC_NONBLOCK;
+    uint32_t flags = DRM_MODE_ATOMIC_ALLOW_MODESET;
 
     ret = drmModeAtomicCommit(drmFd, atomicReqPtr.Get(), flags, nullptr);
     DISPLAY_CHK_RETURN((ret != 0), DISPLAY_FAILURE,

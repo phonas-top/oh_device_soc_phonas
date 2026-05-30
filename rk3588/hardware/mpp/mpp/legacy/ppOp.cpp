@@ -1,6 +1,5 @@
 /*
- *
- * Copyright 2015 Rockchip Electronics Co., LTD.
+ * Copyright 2015 Rockchip Electronics Co. LTD
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,11 +16,12 @@
 
 #define LOG_TAG "PpOp"
 
-#include "ppOp.h"
 #include "vpu.h"
-#include "securec.h"
+#include "ppOp.h"
 
-namespace ppOp {
+namespace android
+{
+
 status_t ppOpInit(PP_OP_HANDLE *hnd, PP_OPERATION *init)
 {
     (void)hnd;
@@ -40,7 +40,7 @@ status_t ppOpSet(PP_OP_HANDLE hnd, PP_SET_OPT opt, RK_U32 val)
 status_t ppOpPerform(PP_OP_HANDLE hnd)
 {
     (void)hnd;
-    return 0; // VPU_REG_NUM_PP;
+    return 0;//VPU_REG_NUM_PP);
 }
 
 status_t ppOpSync(PP_OP_HANDLE hnd)
@@ -54,13 +54,15 @@ status_t ppOpRelease(PP_OP_HANDLE hnd)
     (void)hnd;
     return 0;
 }
+
 }
 
 #if BUILD_PPOP_TEST
-#define SRC_WIDTH           (1920) // (1920)
-#define SRC_HEIGHT          (1080) // (1080)
+#define SRC_WIDTH           (1920)//(1920)
+#define SRC_HEIGHT          (1080)//(1080)
 #define SRC_SIZE            (SRC_WIDTH*SRC_HEIGHT*2)
-#define DST_WIDTH           (720) // (720)
+
+#define DST_WIDTH           (720)//(720)
 #define DST_HEIGHT          (1280)
 #define DST_SIZE            (DST_WIDTH*DST_HEIGHT*2)
 
@@ -71,31 +73,41 @@ status_t ppOpRelease(PP_OP_HANDLE hnd)
 int main()
 {
     FILE *fpr, *fpw;
-    int   wid_alig16 = ((SRC_WIDTH + 15) & (~0xf)); // wid_alig16 15
-    int   hei_alig16 = ((SRC_HEIGHT + 15) & (~0xf)); // wid_alig16 15
-    int   src_vir_width = 1920; // 2048;
-    int   src_vir_height = 1088; // 1088;
-    int   dst_vir_width = 800; // 800;
-    int   dst_vir_height = 1280; // 1280;
+    int   wid_alig16 = ((SRC_WIDTH + 15) & (~0xf));
+    int   hei_alig16 = ((SRC_HEIGHT + 15) & (~0xf));
+    int   src_vir_width = 1920;//2048;
+    int   src_vir_height = 1088;//1088;
+    int   dst_vir_width = 800;//800;
+    int   dst_vir_height = 1280;//1280;
     int   framecnt = 0;
-    char *tmpbuf = (char *)malloc(src_vir_width * src_vir_height / 2); //  src_vir_height / 2
+    char *tmpbuf = (char *)malloc(src_vir_width * src_vir_height / 2);
     RK_S32 ret = 0, i,  j;
 
     ALOGI("ppOp test start\n");
     VPUMemLinear_t src, dst;
-    ppOp::PP_OP_HANDLE hnd;
+    android::PP_OP_HANDLE hnd;
     int vpuFd = VPUClientInit(VPU_PP);
-    ret |= VPUMallocLinear(&src, src_vir_width * src_vir_height * 2); // SRC_SIZE) 2;
-    ret |= VPUMallocLinear(&dst, dst_vir_width * dst_vir_height * 2); // DST_SIZE) 2;
+    ret |= VPUMallocLinear(&src, src_vir_width * src_vir_height * 2); //SRC_SIZE);
+    ret |= VPUMallocLinear(&dst, dst_vir_width * dst_vir_height * 2); //DST_SIZE);
     if (ret) {
-        HDF_LOGE("failed to malloc vpu_mem");
+        ALOGE("failed to malloc vpu_mem");
         goto end;
     }
     if (vpuFd < 0) {
-        HDF_LOGE("failed to open vpu client");
+        ALOGE("failed to open vpu client");
         goto end;
     }
+
     {
+#if 0
+        int i,  j;
+        char *tmp = (char *)src.vir_addr;
+        for (i = 0; i < SRC_HEIGHT; i++) {
+            memset(tmp, (i & 0xff), SRC_WIDTH);
+            tmp += SRC_WIDTH;
+        }
+#endif
+
 #if 1
         char *tmp = (char *)src.vir_addr;
         fpr = fopen("/sdcard/testin.yuv", "rb");
@@ -104,22 +116,17 @@ int main()
             tmp += src_vir_width;
         }
         tmp = (char *)src.vir_addr;
-        if (fpr)fread(&tmp[src_vir_width * src_vir_height], 1, SRC_WIDTH * SRC_HEIGHT / 2, fpr); // SRC_HEIGHT / 2
+        if (fpr)fread(&tmp[src_vir_width * src_vir_height], 1, SRC_WIDTH * SRC_HEIGHT / 2, fpr);
         if (fpr)fclose(fpr);
 
-        for (i = 0; i < SRC_HEIGHT / 2; i++) { // 2 planar to semi planar
-            for (j = 0; j < SRC_WIDTH / 2; j++) { // 2 planar to semi planar
-                tmpbuf[i * src_vir_width + j * 2 + 0] = // SRC_HEIGHT / 2
-                    tmp[src_vir_width * src_vir_height + i * SRC_WIDTH / 2 + j]; // SRC_WIDTH / 2
-                tmpbuf[i * src_vir_width + j * 2 + 1] = // SRC_HEIGHT / 2
-                    tmp[src_vir_width * src_vir_height + \
-                    SRC_WIDTH * SRC_HEIGHT / 4 + i * SRC_WIDTH / 2 + j]; // SRC_HEIGHT / 4 2
+        for (i = 0; i < SRC_HEIGHT / 2; i++) { //planar to semi planar
+            for (j = 0; j < SRC_WIDTH / 2; j++) { //planar to semi planar
+                tmpbuf[i * src_vir_width + j * 2 + 0] = tmp[src_vir_width * src_vir_height + i * SRC_WIDTH / 2 + j];
+                tmpbuf[i * src_vir_width + j * 2 + 1] = tmp[src_vir_width * src_vir_height + SRC_WIDTH * SRC_HEIGHT / 4 + i * SRC_WIDTH / 2 + j];
             }
         }
-        if (memcpy_s(&tmp[src_vir_width * src_vir_height], src_vir_width * src_vir_height / 2, // SRC_HEIGHT / 2
-            tmpbuf, src_vir_width * src_vir_height / 2) != EOK) { // SRC_HEIGHT / 2
-            HDF_LOGE("memcpy_s no");
-        }
+        memcpy(&tmp[src_vir_width * src_vir_height], tmpbuf, src_vir_width * src_vir_height / 2);
+        //memset(&tmp[SRC_WIDTH*SRC_HEIGHT], 0x80, SRC_WIDTH*SRC_HEIGHT/2);
 #endif
         VPUMemClean(&src);
     }
@@ -130,11 +137,11 @@ int main()
         if (framecnt++ >= 1)
             break;
 
-        wid_alig16 = ((SRC_WIDTH + 15) & (~0xf)); // wid_alig16 15
-        hei_alig16 = ((SRC_HEIGHT + 15) & (~0xf)); // hei_alig16 15
+        wid_alig16 = ((SRC_WIDTH + 15) & (~0xf));
+        hei_alig16 = ((SRC_HEIGHT + 15) & (~0xf));
 
-        ppOp::PP_OPERATION opt;
-        memset_s(&opt, sizeof(opt), 0, sizeof(opt));
+        android::PP_OPERATION opt;
+        memset(&opt, 0, sizeof(opt));
         opt.srcAddr     = src.phy_addr;
         opt.srcFormat   = PP_IN_FORMAT_YUV420SEMI;
         opt.srcWidth    = SRC_WIDTH;
@@ -148,8 +155,8 @@ int main()
         if (hei_alig16 != SRC_HEIGHT)
             opt.srcCrop8D = 1;
 
-        wid_alig16 = ((DST_WIDTH + 15) & (~0xf)); // wid_alig16 15
-        hei_alig16 = ((DST_HEIGHT + 15) & (~0xf)); // hei_alig16 15
+        wid_alig16 = ((DST_WIDTH + 15) & (~0xf));
+        hei_alig16 = ((DST_HEIGHT + 15) & (~0xf));
 
         opt.dstAddr     = dst.phy_addr;
         opt.dstFormat   = PP_OUT_FORMAT_YUV420INTERLAVE;
@@ -162,34 +169,63 @@ int main()
 
         opt.deinterlace = 0;
 
-        opt.rotation    = PP_ROTATION_RIGHT_90; // PP_ROTATION_RIGHT_90
+        opt.rotation    = PP_ROTATION_RIGHT_90;//PP_ROTATION_RIGHT_90;//PP_ROTATION_RIGHT_90;//PP_ROTATION_RIGHT_90;
 
         opt.vpuFd       = vpuFd;
-        ret |= ppOp::ppOpInit(&hnd, &opt);
+        ret |= android::ppOpInit(&hnd, &opt);
         if (ret) {
-            HDF_LOGE("ppOpInit failed");
-            hnd = nullptr;
+            ALOGE("ppOpInit failed");
+            hnd = NULL;
             goto end;
         }
-        ret = ppOp::ppOpPerform(hnd);
+        ret = android::ppOpPerform(hnd);
         if (ret) {
-            HDF_LOGE("ppOpPerform failed");
+            ALOGE("ppOpPerform failed");
         }
-        ret = ppOp::ppOpSync(hnd);
+        ret = android::ppOpSync(hnd);
         if (ret) {
-            HDF_LOGE("ppOpSync failed");
+            ALOGE("ppOpSync failed");
         }
-        ret = ppOp::ppOpRelease(hnd);
+        ret = android::ppOpRelease(hnd);
         if (ret) {
-            HDF_LOGE("ppOpPerform failed");
+            ALOGE("ppOpPerform failed");
         }
+
         VPUMemInvalidate(&dst);
         {
+#if 0
+            int i,  j, ret = 0;
+            char *tmp = (char *)dst.vir_addr;
+            /*for(i=0; i<3; i++)
+            {
+                printf("col out_pos=%d, 0x%x\n", i*DST_WIDTH, tmp[i*DST_WIDTH]);
+            }
+            for(i=0; i<3; i++)
+            {
+                printf("las out_pos=%d, 0x%x\n", (DST_HEIGHT-1-i)*DST_WIDTH, tmp[(DST_HEIGHT-1-i)*DST_WIDTH]);
+            }*/
+            for (i = 0; i < DST_HEIGHT; i++) {
+                for (j = 0; j < DST_WIDTH; j++) {
+                    if ( tmp[i * DST_WIDTH + j] != (i & 0xff))
+                        ret = 1;
+                }
+            }
+            if ( ret)
+                printf("framecount=%d pp operation is failed!\n", (framecnt - 1));
+            else
+                printf("framecount=%d pp operation is suceess!\n", (framecnt - 1));
+
+            memset(dst.vir_addr, 0xff, DST_SIZE);
+            VPUMemClean(&dst);
+#endif
+
 #if 1
             char *tmp = (char *)dst.vir_addr;
+            //memset(&tmp[DST_WIDTH*DST_HEIGHT], 0x80, DST_WIDTH*DST_HEIGHT/2);
+            //VPUMemClean(&dst);
             fpw = fopen("/data/testout.yuv", "wb+");
-            if (fpw)fwrite((char *)(dst.vir_addr), \
-                1, dst_vir_width * dst_vir_height * 3 / 2, fpw); // dst_vir_height * 3 / 2
+
+            if (fpw)fwrite((char *)(dst.vir_addr), 1, dst_vir_width * dst_vir_height * 3 / 2, fpw);
             if (fpw)fclose(fpw);
 #endif
         }
@@ -205,3 +241,4 @@ end:
 }
 
 #endif
+

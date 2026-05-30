@@ -1,6 +1,5 @@
 /*
- *
- * Copyright 2015 Rockchip Electronics Co., LTD.
+ * Copyright 2015 Rockchip Electronics Co. LTD
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,20 +16,20 @@
 
 #define MODULE_TAG "vpu"
 
-#include "vpu.h"
 #include <sys/ioctl.h>
-#include <fcntl.h>
 #include <errno.h>
 #include <string.h>
-#include "hdf_log.h"
+
+#include "vpu.h"
 #include "rk_mpi.h"
-#include "securec.h"
+
 #include "mpp_env.h"
+#include "mpp_debug.h"
 #include "mpp_common.h"
 #include "mpp_platform.h"
+
 #include "mpp_service.h"
 #include "vcodec_service.h"
-#include "vpu_mem_legacy.h"
 
 #define VPU_EXTRA_INFO_SIZE                 12
 #define VPU_EXTRA_INFO_MAGIC                (0x4C4A46)
@@ -70,18 +69,18 @@ static RK_S32 vpu_api_set_client_type(int dev, RK_S32 client_type)
         RK_U32 vcodec_type;
         RK_U32 client_data;
 
-        vcodec_type = (*(mRKMppApi.Hdimpp_get_vcodec_type))();
+        vcodec_type = mpp_get_vcodec_type();
 
         switch (client_type) {
-            case VPU_ENC:
-                if (vcodec_type & HAVE_VDPU1)
-                    client_data = VPU_CLIENT_VEPU1;
-                else if (vcodec_type & HAVE_VDPU2)
-                    client_data = VPU_CLIENT_VEPU2;
-                break;
-            default:
-                break;
-            }
+        case VPU_ENC:
+            if (vcodec_type & HAVE_VDPU1)
+                client_data = VPU_CLIENT_VEPU1;
+            else if (vcodec_type & HAVE_VDPU2)
+                client_data = VPU_CLIENT_VEPU2;
+            break;
+        default:
+            break;
+        }
 
         mpp_req.cmd = MPP_CMD_INIT_CLIENT_TYPE;
         mpp_req.flag = 0;
@@ -101,7 +100,9 @@ static RK_S32 vpu_api_set_client_type(int dev, RK_S32 client_type)
             }
 
             if (ret)
-                HDF_LOGE("can not find valid client type ioctl\n");
+                mpp_err_f("can not find valid client type ioctl\n");
+
+            mpp_assert(ret == 0);
         } else {
             RK_U32 cmd = (vpu_api_ioctl_version == 0) ?
                          (VPU_IOC_SET_CLIENT_TYPE) :
@@ -112,7 +113,7 @@ static RK_S32 vpu_api_set_client_type(int dev, RK_S32 client_type)
     }
 
     if (ret)
-        HDF_LOGE("set client type failed ret %d errno %d\n", ret, errno);
+        mpp_err_f("set client type failed ret %d errno %d\n", ret, errno);
 
     return ret;
 }
@@ -127,50 +128,50 @@ int VPUClientInit(VPU_CLIENT_TYPE type)
     MppCodingType coding = MPP_VIDEO_CodingAutoDetect;
 
     switch (type) {
-        case VPU_DEC_HEVC:
-            coding = MPP_VIDEO_CodingHEVC;
-            ctx_type  = MPP_CTX_DEC;
-            type = VPU_DEC;
-            break;
-        case VPU_DEC_AVS:
-            coding = MPP_VIDEO_CodingAVS;
-            ctx_type  = MPP_CTX_DEC;
-            type = VPU_DEC;
-            break;
-        case VPU_DEC_RKV:
-            type = VPU_DEC;
-            ctx_type  = MPP_CTX_DEC;
-            break;
-        case VPU_DEC:
-        case VPU_DEC_PP:
-        case VPU_PP:
-            ctx_type  = MPP_CTX_DEC;
-            break;
-        case VPU_ENC:
-        case VPU_ENC_RKV:
-            ctx_type = MPP_CTX_ENC;
-            break;
-        default:
-            return -1;
-            break;
+    case VPU_DEC_HEVC:
+        coding = MPP_VIDEO_CodingHEVC;
+        ctx_type  = MPP_CTX_DEC;
+        type = VPU_DEC;
+        break;
+    case VPU_DEC_AVSPLUS:
+        coding = MPP_VIDEO_CodingAVSPLUS;
+        ctx_type  = MPP_CTX_DEC;
+        type = VPU_DEC;
+        break;
+    case VPU_DEC_RKV:
+        type = VPU_DEC;
+        ctx_type  = MPP_CTX_DEC;
+        break;
+    case VPU_DEC:
+    case VPU_DEC_PP:
+    case VPU_PP:
+        ctx_type  = MPP_CTX_DEC;
+        break;
+    case VPU_ENC:
+    case VPU_ENC_RKV:
+        ctx_type = MPP_CTX_ENC;
+        break;
+    default:
+        return -1;
+        break;
     }
 
-    path = (*(mRKMppApi.Hdimpp_get_vcodec_dev_name))(ctx_type, coding);
+    path = mpp_get_vcodec_dev_name(ctx_type, coding);
     fd = open(path, O_RDWR | O_CLOEXEC);
 
-    (*(mRKMppApi.HdiMppEnvGetU32))("vpu_debug", &vpu_debug, 0);
+    mpp_env_get_u32("vpu_debug", &vpu_debug, 0);
 
-    ioctl_version = (*(mRKMppApi.Hdimpp_get_ioctl_version))();
+    ioctl_version = mpp_get_ioctl_version();
 
     if (fd == -1) {
-        HDF_LOGE("failed to open %s, errno = %d, error msg: %s\n", \
-            path, errno, strerror(errno));
+        mpp_err_f("failed to open %s, errno = %d, error msg: %s\n",
+                  path, errno, strerror(errno));
         return -1;
     }
 
     ret = vpu_api_set_client_type(fd, type);
     if (ret) {
-        return -2; //  return -2
+        return -2;
     }
 
     return fd;
@@ -195,7 +196,7 @@ RK_S32 VPUClientSendReg(int socket, RK_U32 *regs, RK_U32 nregs)
         RK_U32 i;
 
         for (i = 0; i < nregs; i++)
-            HDF_LOGE("set reg[%03d]: %08x\n", i, regs[i]);
+            mpp_log("set reg[%03d]: %08x\n", i, regs[i]);
     }
 
     if (ioctl_version > 0) {
@@ -219,25 +220,24 @@ RK_S32 VPUClientSendReg(int socket, RK_U32 *regs, RK_U32 nregs)
 
         if (extra_info && extra_info->magic == VPU_EXTRA_INFO_MAGIC) {
             reg_size = nregs - VPU_EXTRA_INFO_SIZE;
-            reqs[2].cmd = MPP_CMD_SET_REG_ADDR_OFFSET; //  reqs[2]
-            reqs[2].flag = 0; // reqs[2]
-            reqs[2].offset = 0; // reqs[2]
-            reqs[2].size = extra_info->count * sizeof(extra_info->patchs[0]); // reqs[2]
-            reqs[2].data_ptr = REQ_DATA_PTR((void *)&extra_info->patchs[0]); // reqs[2]
+            reqs[2].cmd = MPP_CMD_SET_REG_ADDR_OFFSET;
+            reqs[2].flag = 0;
+            reqs[2].offset = 0;
+            reqs[2].size = extra_info->count * sizeof(extra_info->patchs[0]);
+            reqs[2].data_ptr = REQ_DATA_PTR((void *)&extra_info->patchs[0]);
 
             reqs[0].size =  reg_size * sizeof(RK_U32);
             reqs[1].size =  reg_size * sizeof(RK_U32);
             reqs[1].flag |= VPU_MPP_FLAGS_MULTI_MSG;
-            reqs[2].flag |= VPU_MPP_FLAGS_LAST_MSG; // reqs[2]
+            reqs[2].flag |= VPU_MPP_FLAGS_LAST_MSG;
             ret = (RK_S32)ioctl(fd, MPP_IOC_CFG_V1, &reqs);
         } else {
             MppReqV1 reqs_tmp[2];
             reqs[1].flag |= VPU_MPP_FLAGS_LAST_MSG;
-            if (memcpy_s(reqs_tmp,  sizeof(MppReqV1) * 2, reqs, sizeof(MppReqV1) * 2) != EOK) { // reqs[2]
-                HDF_LOGE("memcpy_s no");
-            }
+            memcpy(reqs_tmp, reqs, sizeof(MppReqV1) * 2);
             ret = (RK_S32)ioctl(fd, MPP_IOC_CFG_V1, &reqs_tmp);
         }
+
     } else {
         nregs *= sizeof(RK_U32);
         req.req     = regs;
@@ -246,7 +246,7 @@ RK_S32 VPUClientSendReg(int socket, RK_U32 *regs, RK_U32 nregs)
     }
 
     if (ret)
-        HDF_LOGE("ioctl VPU_IOC_SET_REG failed ret %d errno %d %s\n", ret, errno, strerror(errno));
+        mpp_err_f("ioctl VPU_IOC_SET_REG failed ret %d errno %d %s\n", ret, errno, strerror(errno));
 
     return ret;
 }
@@ -256,13 +256,13 @@ RK_S32 VPUClientSendReg2(RK_S32 socket, RK_S32 offset, RK_S32 size, void *param)
     RK_S32 ret = 0;
 
     if (param == NULL) {
-        HDF_LOGE("input param is NULL");
+        mpp_err_f("input param is NULL");
         return 1;
     }
 
     ret = (RK_S32)ioctl(socket, VPU_IOC_WRITE(offset, size), param);
     if (ret)
-        HDF_LOGE("ioctl VPU_IOC_WRITE failed ret %d", ret);
+        mpp_err_f("ioctl VPU_IOC_WRITE failed ret %d", ret);
 
     return ret;
 }
@@ -280,7 +280,7 @@ RK_S32 VPUClientWaitResult(int socket, RK_U32 *regs, RK_U32 nregs, VPU_CMD_TYPE 
         VpuExtraInfo *extra_info = (VpuExtraInfo*)(regs + (nregs - VPU_EXTRA_INFO_SIZE));
 
         if (extra_info && extra_info->magic == VPU_EXTRA_INFO_MAGIC) {
-            reg_size -= 2; // reg_size 2
+            reg_size -= 2;
         } else {
             reg_size -= VPU_EXTRA_INFO_SIZE;
         }
@@ -300,7 +300,7 @@ RK_S32 VPUClientWaitResult(int socket, RK_U32 *regs, RK_U32 nregs, VPU_CMD_TYPE 
     }
 
     if (ret) {
-        HDF_LOGE("ioctl VPU_IOC_GET_REG failed ret %d errno %d %s\n", ret, errno, strerror(errno));
+        mpp_err_f("ioctl VPU_IOC_GET_REG failed ret %d errno %d %s\n", ret, errno, strerror(errno));
         *cmd = VPU_SEND_CONFIG_ACK_FAIL;
     } else
         *cmd = VPU_SEND_CONFIG_ACK_OK;
@@ -309,7 +309,7 @@ RK_S32 VPUClientWaitResult(int socket, RK_U32 *regs, RK_U32 nregs, VPU_CMD_TYPE 
         RK_U32 i;
 
         for (i = 0; i < nregs; i++) {
-            HDF_LOGE("get reg[%03d]: %08x\n", i, regs[i]);
+            mpp_log("get reg[%03d]: %08x\n", i, regs[i]);
         }
     }
 
@@ -325,7 +325,7 @@ RK_S32 VPUClientGetHwCfg(int socket, RK_U32 *cfg, RK_U32 cfg_size)
     req.size    = cfg_size;
     ret = (RK_S32)ioctl(fd, VPU_IOC_GET_HW_FUSE_STATUS, &req);
     if (ret)
-        HDF_LOGE("ioctl VPU_IOC_GET_HW_FUSE_STATUS failed ret %d\n", ret);
+        mpp_err_f("ioctl VPU_IOC_GET_HW_FUSE_STATUS failed ret %d\n", ret);
 
     return ret;
 }
@@ -338,10 +338,10 @@ RK_U32 VPUCheckSupportWidth()
     if (fd < 0) {
         fd = open("/dev/vpu-service", O_RDWR | O_CLOEXEC);
     }
-    memset_s(&hwCfg, sizeof(VPUHwDecConfig_t), 0, sizeof(VPUHwDecConfig_t));
+    memset(&hwCfg, 0, sizeof(VPUHwDecConfig_t));
     if (fd >= 0) {
         if (VPUClientGetHwCfg(fd, (RK_U32*)&hwCfg, sizeof(hwCfg))) {
-            HDF_LOGE("Get HwCfg failed\n");
+            mpp_err_f("Get HwCfg failed\n");
             close(fd);
             return -1;
         }

@@ -1,6 +1,5 @@
 /*
- *
- * Copyright 2015 Rockchip Electronics Co., LTD.
+ * Copyright 2015 Rockchip Electronics Co. LTD
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,7 +21,9 @@
 
 typedef RK_S32     status_t;
 
-namespace ppOp {
+namespace android
+{
+
 #define PP_IN_FORMAT_YUV422INTERLAVE                0
 #define PP_IN_FORMAT_YUV420SEMI                     1
 #define PP_IN_FORMAT_YUV420PLANAR                   2
@@ -107,6 +108,7 @@ status_t ppOpSet(PP_OP_HANDLE hnd, PP_SET_OPT opt, RK_U32 val);
 status_t ppOpPerform(PP_OP_HANDLE hnd);
 status_t ppOpSync(PP_OP_HANDLE hnd);
 status_t ppOpRelease(PP_OP_HANDLE hnd);
+
 }
 
 #endif  // _PPOP_H_

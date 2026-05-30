@@ -45,7 +45,6 @@ typedef enum OMX_TRANSFER {
     TransferGamma28,        // Assumed display gamma 2.8
     TransferST2084,         // SMPTE ST 2084 for 10/12/14/16 bit systems
     TransferHLG,            // ARIB STD-B67 hybrid-log-gamma
-    // transfers unlikely to be required by Android
     TransferSMPTE240M = 0x40, // SMPTE 240M
     TransferXvYCC,          // IEC 61966-2-4
     TransferBT1361,         // Rec.ITU-R BT.1361 extended gamut
@@ -90,9 +89,7 @@ typedef struct OMX_CONFIG_DESCRIBECOLORASPECTSPARAMS {
 } OMX_CONFIG_DESCRIBECOLORASPECTSPARAMS;
 
 typedef enum OMX_VIDEO_CODINGTYPEEXT {
-    OMX_VIDEO_CodingVP8EXT = 9,        /**< Google VP8, formerly known as On2 VP8 */
-    OMX_VIDEO_CodingVP9,        /**< Google VP9 */
-    OMX_VIDEO_CodingHEVC,       /**< ITU H.265/HEVC */
+    OMX_VIDEO_CodingVP8EXT = 9,
     OMX_VIDEO_AVCLevel52  = 0x10000,
 }OMX_VIDEO_CODINGTYPEEXT;
 
@@ -136,47 +133,4 @@ typedef struct OMX_VIDEO_SLICESEGMENTSTYPE {
     OMX_BOOL bDepedentSegments;
     OMX_BOOL bEnableLoopFilterAcrossSlices;
 } OMX_VIDEO_SLICESEGMENTSTYPE;
-
-/** Structure to return timestamps of rendered output frames as well as EOS
- *  for tunneled components.
- */
-typedef struct OMX_VIDEO_RENDEREVENTTYPE {
-    OMX_S64 nMediaTimeUs;  // timestamp of rendered video frame
-    OMX_S64 nSystemTimeNs; // system monotonic time at the time frame was rendered
-    // Use INT64_MAX for nMediaTimeUs to signal that the EOS
-    // has been reached. In this case, nSystemTimeNs MUST be
-    // the system time when the last frame was rendered.
-    // This MUST be done in addition to returning (and
-    // following) the render information for the last frame.
-} OMX_VIDEO_RENDEREVENTTYPE;
-
-/** Dolby Vision Profile enum type */
-typedef enum OMX_VIDEO_DOLBYVISIONPROFILETYPE {
-    OMX_VIDEO_DolbyVisionProfileUnknown = 0x0,
-    OMX_VIDEO_DolbyVisionProfileDvavPer = 0x1,
-    OMX_VIDEO_DolbyVisionProfileDvavPen = 0x2,
-    OMX_VIDEO_DolbyVisionProfileDvheDer = 0x4,
-    OMX_VIDEO_DolbyVisionProfileDvheDen = 0x8,
-    OMX_VIDEO_DolbyVisionProfileDvheDtr = 0x10,
-    OMX_VIDEO_DolbyVisionProfileDvheStn = 0x20,
-    OMX_VIDEO_DolbyVisionProfileDvheDth = 0x40,
-    OMX_VIDEO_DolbyVisionProfileDvheDtb = 0x80,
-    OMX_VIDEO_DolbyVisionProfileMax     = 0x7FFFFFFF
-} OMX_VIDEO_DOLBYVISIONPROFILETYPE;
-
-/** Dolby Vision Level enum type */
-typedef enum OMX_VIDEO_DOLBYVISIONLEVELTYPE {
-    OMX_VIDEO_DolbyVisionLevelUnknown = 0x0,
-    OMX_VIDEO_DolbyVisionLevelHd24    = 0x1,
-    OMX_VIDEO_DolbyVisionLevelHd30    = 0x2,
-    OMX_VIDEO_DolbyVisionLevelFhd24   = 0x4,
-    OMX_VIDEO_DolbyVisionLevelFhd30   = 0x8,
-    OMX_VIDEO_DolbyVisionLevelFhd60   = 0x10,
-    OMX_VIDEO_DolbyVisionLevelUhd24   = 0x20,
-    OMX_VIDEO_DolbyVisionLevelUhd30   = 0x40,
-    OMX_VIDEO_DolbyVisionLevelUhd48   = 0x80,
-    OMX_VIDEO_DolbyVisionLevelUhd60   = 0x100,
-    OMX_VIDEO_DolbyVisionLevelmax     = 0x7FFFFFFF
-} OMX_VIDEO_DOLBYVISIONLEVELTYPE;
-
 #endif
