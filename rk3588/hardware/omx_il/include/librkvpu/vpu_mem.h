@@ -59,12 +59,12 @@ RK_S32 VPUMemJudgeIommu();
 RK_S32 VPUMemImport_phyaddr(int share_fd, RK_U32 *phy_addr);
 
 // new malloc interface by with allocator for memory management
-typedef void*   RK_HANDLE;
+typedef void*   VPU_HANDLE;
 typedef struct {
     RK_U32      phy_addr;
     RK_U32     *vir_addr;
     int         fd;
-    RK_HANDLE   handle;
+    VPU_HANDLE   handle;
 } VPUMemHnd;
 
 typedef enum {
@@ -82,13 +82,13 @@ typedef enum {
 } VPUMemError;
 
 // maxSize equal to zero means no limit
-RK_HANDLE VPUMemAllocatorCreate(RK_U32 maxSize);
-RK_S32 VPUMemMalloc(RK_HANDLE allocator, RK_U32 size, RK_S32 timeout, VPUMemHnd **p);
-RK_S32 VPUMemImport(RK_HANDLE allocator, RK_S32 mem_fd, VPUMemHnd **p);
+VPU_HANDLE VPUMemAllocatorCreate(RK_U32 maxSize);
+RK_S32 VPUMemMalloc(VPU_HANDLE allocator, RK_U32 size, RK_S32 timeout, VPUMemHnd **p);
+RK_S32 VPUMemImport(VPU_HANDLE allocator, RK_S32 mem_fd, VPUMemHnd **p);
 RK_S32 VPUMemFree(VPUMemHnd *p);
 RK_S32 VPUMemShare(VPUMemHnd *p, RK_S32 *mem_fd);
 RK_S32 VPUMemCache(VPUMemHnd *p, VPUCacheOp_E cmd);
-void VPUMemAllocatorDestory(RK_HANDLE allocator);
+void VPUMemAllocatorDestory(VPU_HANDLE allocator);
 
 #ifdef __cplusplus
 }

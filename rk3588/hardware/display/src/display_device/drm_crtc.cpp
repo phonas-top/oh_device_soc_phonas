@@ -20,18 +20,6 @@
 namespace OHOS {
 namespace HDI {
 namespace DISPLAY {
-struct PlaneMaskName planeMaskNames[] = {
-    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER0_MASK, "Cluster0" },
-    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER1_MASK, "Cluster1" },
-    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER2_MASK, "Cluster2" },
-    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER3_MASK, "Cluster3" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART0_MASK, "Esmart0" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART1_MASK, "Esmart1" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART2_MASK, "Esmart2" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART3_MASK, "Esmart3" },
-    { DrmPlaneType::DRM_PLANE_TYPE_Unknown, "unknown" },
-};
-
 DrmCrtc::DrmCrtc(drmModeCrtcPtr c, uint32_t pipe) : mId(c->crtc_id), mPipe(pipe), mPlaneMask(0)
 {
 }
@@ -58,15 +46,26 @@ int32_t DrmCrtc::Init(DrmDevice &drmDevice)
     ret = drmDevice.GetCrtcProperty(*this, "PLANE_MASK", prop);
     if (ret != DISPLAY_SUCCESS) {
         DISPLAY_LOGE("Failed to get plane_mask property");
+        /* 获取不到PLANE_MASK属性，说明是rk3576或者之后的芯片，只能通过possible crtc来查找crtc。
+         * 由于当前使用rga合成或者gpu合成，只使用一个图层，只要找到当前启动log使用的图层就可以。
+         * 如果需要使用多个图层，就需要根据possible crtc来查找。
+         */
+        for (auto &plane : drmDevice.GetPlanes()) {
+            if (plane->GetCrtcId() == mId) {
+                    mPlaneMask = plane->GetId();
+                    DISPLAY_LOGE("match best plane %{public}d\n", plane->GetId());
+                    break;
+            }
+        }
     } else {
-        for (int i = 0; i < static_cast<int>(ARRAY_SIZE(planeMaskNames)); i++) {
-            for (auto &drmEnum : prop.enums) {
-                if (!strncmp(drmEnum.name.c_str(), (const char*)planeMaskNames[i].name,
-                             strlen(drmEnum.name.c_str())) && (prop.value & (1LL << drmEnum.value)) > 0) {
-                    mPlaneMask |=  static_cast<int>(planeMaskNames[i].mask);
-                    DISPLAY_LOGI("crtc id %{public}d, plane name %{public}s value %{public}llx",
-                                 GetId(), (const char*)planeMaskNames[i].name,
-                                 (long long)planeMaskNames[i].mask);
+        for (auto &drmEnum : prop.enums) {
+            for (auto &plane : drmDevice.GetPlanes()) {
+                if(!strncmp(drmEnum.name.c_str(), plane->GetName(), strlen(drmEnum.name.c_str()))
+                    && ((prop.value & 1LLU<<drmEnum.value) > 0)) {
+                    mPlaneMask |= (1<<drmEnum.value);
+                    plane->SetPlaneValue(1<<drmEnum.value);
+                    DISPLAY_LOGD("CHENYF get plane %{public}s mPlaneMask 0x%{public}x\n", plane->GetName(), mPlaneMask);
+                    break;
                 }
             }
         }

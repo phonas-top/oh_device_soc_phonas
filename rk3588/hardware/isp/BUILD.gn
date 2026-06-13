@@ -17,7 +17,6 @@ ISP_DIR = "//device/soc/opc/rk3588/hardware/isp"
 ohos_prebuilt_shared_library("librkaiq") {
   source = "$ISP_DIR/lib64/librkaiq.z.so"
   install_images = [ chipset_base_dir ]
-  subsystem_name = "rockchip_rk3588"
   install_enable = true
 }
 

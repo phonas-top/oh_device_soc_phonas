@@ -33,33 +33,6 @@ enum class DrmPropertyType {
     DRM_PROPERTY_TYPE_INVALID,
 };
 
-enum class DrmPlaneType {
-    // Cluster mask
-    DRM_PLANE_TYPE_CLUSTER0_MASK= 0x1,
-    DRM_PLANE_TYPE_CLUSTER1_MASK= 0x2,
-    DRM_PLANE_TYPE_CLUSTER2_MASK= 0x40,
-    DRM_PLANE_TYPE_CLUSTER3_MASK= 0x80,
-
-    DRM_PLANE_TYPE_CLUSTER_MASK = 0xff,
-    // Esmart mask
-    DRM_PLANE_TYPE_ESMART0_MASK = 0x04,
-    DRM_PLANE_TYPE_ESMART1_MASK = 0x08,
-    DRM_PLANE_TYPE_ESMART2_MASK = 0x100,
-    DRM_PLANE_TYPE_ESMART3_MASK = 0x200,
-    DRM_PLANE_TYPE_ESMART_MASK = 0xffff00,
-    DRM_PLANE_TYPE_Unknown      = 0xffffffff,
-};
-
-struct PlaneMaskName {
-    DrmPlaneType mask;
-    const char *name;
-};
-
-struct PlaneTypeName {
-    DrmPlaneType type;
-    const char *name;
-};
-
 const std::string PROP_FBID = "FB_ID";
 const std::string PROP_IN_FENCE_FD = "IN_FENCE_FD";
 const std::string PROP_CRTC_ID = "CRTC_ID";
@@ -75,9 +48,7 @@ const std::string PROP_SRC_Y_ID = "SRC_Y";
 const std::string PROP_SRC_W_ID = "SRC_W";
 const std::string PROP_SRC_H_ID = "SRC_H";
 
-const std::string PROP_ASYNC_COMMIT_ID = "ASYNC_COMMIT";
 const std::string PROP_ZPOS_ID = "zpos";
-const std::string PROP_FEATURE_ID = "FEATURE";
 
 class DrmDevice;
 
@@ -128,17 +99,9 @@ public:
     {
         return mPropSrc_hId;
     }
-    uint32_t GetPropAsyncCommitId() const
-    {
-        return mPropAsync_CommitId;
-    }
     uint32_t GetPropZposId() const
     {
         return mPropZposId;
-    }
-    uint32_t GetFeature() const
-    {
-        return mFeature;
     }
     uint32_t GetPropFenceInId() const
     {
@@ -176,13 +139,18 @@ public:
     {
         return mPipe;
     }
-    DrmPlaneType GetWinType()
-    {
-        return mWinType;
-    }
-    std::string GetName()
+
+    char *GetName()
     {
         return mName;
+    }
+    uint64_t GetPlaneValue()
+    {
+        return mPlane_value;
+    }
+    void SetPlaneValue(uint64_t value)
+    {
+        mPlane_value = value;
     }
 private:
     uint32_t mId = 0;
@@ -191,8 +159,8 @@ private:
     uint32_t mPropFbId = 0;
     uint32_t mPropFenceInId = 0;
     uint32_t mPropCrtcId = 0;
-    DrmPlaneType mWinType = DrmPlaneType::DRM_PLANE_TYPE_Unknown;
-    std::string mName;
+    uint64_t mPlane_value;
+    char mName[100];
 
     uint32_t mPropCrtc_xId = 0;
     uint32_t mPropCrtc_yId = 0;
@@ -204,9 +172,7 @@ private:
     uint32_t mPropSrc_wId = 0;
     uint32_t mPropSrc_hId = 0;
 
-    uint32_t mPropAsync_CommitId = 0;
     uint32_t mPropZposId = 0;
-    uint32_t mFeature = 0;
 
     uint32_t mPipe = 0;
     uint32_t mType = 0;

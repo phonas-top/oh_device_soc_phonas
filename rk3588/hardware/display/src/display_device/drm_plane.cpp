@@ -19,40 +19,6 @@
 namespace OHOS {
 namespace HDI {
 namespace DISPLAY {
-struct PlaneTypeName planeTypeNames[] = {
-    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER0_MASK, "Cluster0-win0" },
-    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER0_MASK, "Cluster0-win1" },
-    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER1_MASK, "Cluster1-win0" },
-    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER1_MASK, "Cluster1-win1" },
-
-    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER2_MASK, "Cluster2-win0" },
-    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER2_MASK, "Cluster2-win1" },
-    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER3_MASK, "Cluster3-win0" },
-    { DrmPlaneType::DRM_PLANE_TYPE_CLUSTER3_MASK, "Cluster3-win1" },
-
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART0_MASK, "Esmart0-win0" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART0_MASK, "Esmart0-win1" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART0_MASK, "Esmart0-win2" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART0_MASK, "Esmart0-win3" },
-
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART1_MASK, "Esmart1-win0" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART1_MASK, "Esmart1-win1" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART1_MASK, "Esmart1-win2" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART1_MASK, "Esmart1-win3" },
-
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART2_MASK, "Esmart2-win0" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART2_MASK, "Esmart2-win1" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART2_MASK, "Esmart2-win2" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART2_MASK, "Esmart2-win3" },
-
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART3_MASK, "Esmart3-win0" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART3_MASK, "Esmart3-win1" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART3_MASK, "Esmart3-win2" },
-    { DrmPlaneType::DRM_PLANE_TYPE_ESMART3_MASK, "Esmart3-win3" },
-
-    { DrmPlaneType::DRM_PLANE_TYPE_Unknown, "unknown" },
-};
-
 DrmPlane::DrmPlane(drmModePlane &p)
     : mId(p.plane_id), mPossibleCrtcs(p.possible_crtcs), mCrtcId(p.crtc_id),
     mFormats(p.formats, p.formats + p.count_formats)
@@ -144,38 +110,18 @@ int32_t DrmPlane::Init(DrmDevice &drmDevice)
     DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane crtc prop id"));
     mPropCrtcId = prop.propId;
 
-    ret = drmDevice.GetPlaneProperty(*this, PROP_ASYNC_COMMIT_ID, prop);
-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane ASYNC_COMMIT prop id"));
-    mPropAsync_CommitId = prop.propId;
-
     ret = drmDevice.GetPlaneProperty(*this, PROP_ZPOS_ID, prop);
     DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane crtc prop id"));
     mPropZposId = prop.propId;
 
-    ret = drmDevice.GetPlaneProperty(*this, PROP_FEATURE_ID, prop);
-    DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane Feature prop id"));
-    mFeature = prop.value;
-
     ret = drmDevice.GetPlaneProperty(*this, "NAME", prop);
     DISPLAY_CHK_RETURN((ret != DISPLAY_SUCCESS), DISPLAY_FAILURE, DISPLAY_LOGE("cat not get plane crtc prop id"));
 
-    for (int i = 0; i < static_cast<int>ARRAY_SIZE(planeTypeNames); i++) {
-        uint32_t find_name = 0;
-
-        for (auto &drmEnum : prop.enums) {
-            if (!strncmp(drmEnum.name.c_str(), (const char*)planeTypeNames[i].name,
-                                strlen(planeTypeNames[i].name))) {
-                find_name = (1LL << drmEnum.value);
-            }
-        }
-
-        if (find_name) {
-            DISPLAY_LOGI("find plane id %{public}d, type %{public}x %{public}s",
-                                    GetId(), planeTypeNames[i].type, planeTypeNames[i].name);
-            mWinType = planeTypeNames[i].type;
-            mName = planeTypeNames[i].name;
-            break;
-        }
+    for (auto &drmEnum : prop.enums) {
+        strcpy(mName, drmEnum.name.c_str());
+        mPlane_value = prop.value;
+        DISPLAY_LOGE("plane name %{public}s type 0x%{public}lx\n", mName, mPlane_value);
+        break;
     }
 
     ret = drmDevice.GetPlaneProperty(*this, PROP_TYPE, prop);

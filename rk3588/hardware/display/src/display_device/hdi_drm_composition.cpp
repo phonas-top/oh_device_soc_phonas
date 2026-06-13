@@ -37,8 +37,9 @@ int32_t HdiDrmComposition::Init()
     DISPLAY_CHK_RETURN((mCrtc == nullptr), DISPLAY_FAILURE, DISPLAY_LOGE("crtc is null"));
     DISPLAY_CHK_RETURN((mConnector == nullptr), DISPLAY_FAILURE, DISPLAY_LOGE("connector is null"));
     DISPLAY_CHK_RETURN((mDrmDevice == nullptr), DISPLAY_FAILURE, DISPLAY_LOGE("drmDevice is null"));
-    mPrimPlanes = mDrmDevice->GetDrmPlane(mCrtc->GetPipe(), DRM_PLANE_TYPE_PRIMARY);
-    mOverlayPlanes = mDrmDevice->GetDrmPlane(mCrtc->GetPipe(), DRM_PLANE_TYPE_OVERLAY);
+    mPrimPlanes = mDrmDevice->GetDrmPlane(mCrtc->GetPlaneMask(), DRM_PLANE_TYPE_PRIMARY);
+    mOverlayPlanes = mDrmDevice->GetDrmPlane(mCrtc->GetPlaneMask(), DRM_PLANE_TYPE_OVERLAY);
+
     mPlanes.insert(mPlanes.end(), mPrimPlanes.begin(), mPrimPlanes.end());
     mPlanes.insert(mPlanes.end(), mOverlayPlanes.begin(), mOverlayPlanes.end());
     return DISPLAY_SUCCESS;
@@ -132,8 +133,8 @@ int32_t HdiDrmComposition::ApplyPlane(HdiDrmLayer &layer,
         DISPLAY_LOGD("set the fence in prop");
         if (fenceFd >= 0) {
             ret = drmModeAtomicAddProperty(pset, drmPlane.GetId(), propId, fenceFd);
-            DISPLAY_LOGD("set the IfenceProp plane id %{public}d, propId %{public}d, fenceFd %{public}d",
-                drmPlane.GetId(), propId, fenceFd);
+            DISPLAY_LOGD("set the IfenceProp plane id %{public}d,	name %{public}s propId %{public}d, fenceFd %{public}d",
+                         drmPlane.GetId(), drmPlane.GetName(), propId, fenceFd);
             DISPLAY_CHK_RETURN((ret < 0), DISPLAY_FAILURE, DISPLAY_LOGE("set IN_FENCE_FD failed"));
         }
     }
@@ -143,11 +144,6 @@ int32_t HdiDrmComposition::ApplyPlane(HdiDrmLayer &layer,
 
     ret = SetSrcProperty(drmPlane, pset, bufferW, bufferH);
     DISPLAY_CHK_RETURN((ret < 0), DISPLAY_FAILURE, DISPLAY_LOGE("set Src fialed errno : %{public}d", errno));
-
-    ret = drmModeAtomicAddProperty(pset, drmPlane.GetId(), drmPlane.GetPropAsyncCommitId(), 1);
-    DISPLAY_LOGD("set the fb planeid %{public}d, GetPropAsyncCommitId %{public}d, value %{public}d",
-        drmPlane.GetId(), drmPlane.GetPropAsyncCommitId(), 1);
-    DISPLAY_CHK_RETURN((ret < 0), DISPLAY_FAILURE, DISPLAY_LOGE("set the AsyncCommitId fialed errno : %{public}d", errno));
 
     ret = drmModeAtomicAddProperty(pset, drmPlane.GetId(), drmPlane.GetPropZposId(), layer.GetZorder());
     DISPLAY_LOGD("set the fb planeid %{public}d, GetPropZposId %{public}d, zpos %{public}d",
@@ -215,8 +211,9 @@ int32_t HdiDrmComposition::RemoveUnusePlane(drmModeAtomicReqPtr pset)
     /* Remove useless planes from the drm */
     for (uint32_t j = 0; j < mPlanes.size(); j++) {
         auto &drmPlane = mPlanes[j];
-        if ((static_cast<int>(drmPlane->GetWinType()) & mCrtc->GetPlaneMask()) &&  drmPlane->GetPipe() == 0) {
-            DISPLAY_LOGD("no used plane %{public}s id %{public}d", drmPlane->GetName().c_str(), drmPlane->GetId());
+        if ((static_cast<int>(drmPlane->GetPlaneValue()) & mCrtc->GetPlaneMask()) && drmPlane->GetPipe() == 0) {
+            DISPLAY_LOGE("no used plane %{public}s id %{public}d", drmPlane->GetName(), drmPlane->GetId());
+            ret = drmModeAtomicAddProperty(pset, drmPlane->GetId(), drmPlane->GetPropFbId(), 0);
             ret = drmModeAtomicAddProperty(pset, drmPlane->GetId(), drmPlane->GetPropFbId(), 0);
             drmPlane->UnBindPipe();
         }
@@ -237,20 +234,13 @@ int32_t HdiDrmComposition::FindPlaneAndApply(drmModeAtomicReqPtr pset)
                     drmPlane->GetPipe(), mCrtc->GetPipe());
                 continue;
             }
-#ifdef ENABLE_AFBC
-            /* Check plane afbc */
-            if (!(static_cast<int>(drmPlane->GetFeature()) & 0x10)) {
-                continue;
-            }
-            DISPLAY_LOGD("use plane %{public}d Feature %{public}d ", drmPlane->GetId(),
-                drmPlane->GetFeature());
-#endif
             /* Check whether the plane belond to the crtc */
-            if (!(static_cast<int>(drmPlane->GetWinType()) & mCrtc->GetPlaneMask())) {
+            if (!(static_cast<int>(drmPlane->GetPlaneValue()) & mCrtc->GetPlaneMask())) {
                 continue;
             }
-            DISPLAY_LOGD("use plane %{public}d WinType %{public}x crtc %{public}d PlaneMask %{public}x",
-                drmPlane->GetId(), drmPlane->GetWinType(), mCrtc->GetId(), mCrtc->GetPlaneMask());
+
+            DISPLAY_LOGD("use plane drmPlane->GetCrtcId() 0x%{public}x %{public}d WinType 0x%{public}lx crtc %{public}d PlaneMask 0x%{public}x",
+                         drmPlane->GetCrtcId(), drmPlane->GetId(), drmPlane->GetPlaneValue(), mCrtc->GetId(), mCrtc->GetPlaneMask());
 
             if (drmPlane->GetCrtcId() == mCrtc->GetId() || drmPlane->GetCrtcId() == 0) {
                 ret = ApplyPlane(*layer, *hlayer, *drmPlane, pset);

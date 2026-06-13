@@ -12,7 +12,6 @@
 # limitations under the License.
 import("//build/ohos.gni")
 import("//drivers/hdf_core/adapter/uhdf2/uhdf.gni")
-HARDWARE_PATH = "../../"
 ohos_shared_library("libjpeg_vdi_impl") {
   include_dirs = [
     "include",
@@ -22,14 +21,15 @@ ohos_shared_library("libjpeg_vdi_impl") {
     "//drivers/peripheral/codec/utils/include",
     "//drivers/peripheral/display/buffer/hdi_service/include",
     "//drivers/peripheral/display/interfaces/include",
-    "${HARDWARE_PATH}/codec/include",
-    "${HARDWARE_PATH}/mpp/include",
-    "${HARDWARE_PATH}/rga/include",
+    "//device/soc/opc/rk3588/hardware/codec/include",
+    "//device/soc/opc/rk3588/hardware/mpp/inc",
+    "//device/soc/opc/rk3588/hardware/mpp/osal/inc",
+    "//device/soc/opc/rk3588/hardware/rga/include",
     "${hdf_framework_path}/include/utils",
     "$hdf_uhdf_path/osal/include",
   ]
   sources = [
-    "${HARDWARE_PATH}/codec/src/hdi_mpp_mpi.c",
+    "//device/soc/opc/rk3588/hardware/codec/src/hdi_mpp_mpi.c",
     "src/codec_jpeg_decoder.cpp",
     "src/codec_jpeg_helper.cpp",
     "src/codec_jpeg_impl.cpp",

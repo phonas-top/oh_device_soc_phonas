@@ -17,13 +17,12 @@ group("hardware_group") {
   deps = [
     "display:display_buffer_model",
     "display:display_composer_model",
-    "gpu:firmware",
     "gpu:firmware_g25p0",
     "gpu:mali-g610-ohos",
     "isp:isp",
-    "mpp:mpp",
-    "codec:codec_oem_interface",
-    "omx_il:lib_omx",
-    "rga:rga",
+    "mpp:rk_mpp",
+    "codec:rk_codec",
+    "omx_il:rk_omx",
+    "rga:rk_rga",
   ]
 }

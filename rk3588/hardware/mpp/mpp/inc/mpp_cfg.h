@@ -1,71 +1,13 @@
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 /*
- * Copyright 2020 Rockchip Electronics Co. LTD
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * Copyright (c) 2020 Rockchip Electronics Co., Ltd.
  */
 
-#ifndef __MPP_CFG_H__
-#define __MPP_CFG_H__
+#ifndef MPP_CFG_H
+#define MPP_CFG_H
 
-#include "rk_type.h"
-#include "mpp_err.h"
-
-typedef enum CfgType_e {
-    CFG_FUNC_TYPE_S32,
-    CFG_FUNC_TYPE_U32,
-    CFG_FUNC_TYPE_S64,
-    CFG_FUNC_TYPE_U64,
-    CFG_FUNC_TYPE_St,
-    CFG_FUNC_TYPE_Ptr,
-    CFG_FUNC_TYPE_BUTT,
-} CfgType;
-
-typedef struct MppCfgInfo_t {
-    CfgType             data_type;
-    /* update flag info 32bit */
-    RK_U32              flag_type;
-    RK_U32              flag_offset;
-    RK_U32              flag_value;
-    /* data access info */
-    RK_U32              data_offset;
-    RK_S32              data_size;
-} MppCfgInfo;
-
-MPP_RET mpp_cfg_set_s32(MppCfgInfo *info, void *cfg, RK_S32 val);
-MPP_RET mpp_cfg_get_s32(MppCfgInfo *info, void *cfg, RK_S32 *val);
-MPP_RET mpp_cfg_set_u32(MppCfgInfo *info, void *cfg, RK_U32 val);
-MPP_RET mpp_cfg_get_u32(MppCfgInfo *info, void *cfg, RK_U32 *val);
-MPP_RET mpp_cfg_set_s64(MppCfgInfo *info, void *cfg, RK_S64 val);
-MPP_RET mpp_cfg_get_s64(MppCfgInfo *info, void *cfg, RK_S64 *val);
-MPP_RET mpp_cfg_set_u64(MppCfgInfo *info, void *cfg, RK_U64 val);
-MPP_RET mpp_cfg_get_u64(MppCfgInfo *info, void *cfg, RK_U64 *val);
-MPP_RET mpp_cfg_set_st(MppCfgInfo *info, void *cfg, void *val);
-MPP_RET mpp_cfg_get_st(MppCfgInfo *info, void *cfg, void *val);
-MPP_RET mpp_cfg_set_ptr(MppCfgInfo *info, void *cfg, void *val);
-MPP_RET mpp_cfg_get_ptr(MppCfgInfo *info, void *cfg, void **val);
-
-#define MPP_CFG_SET_S32(info, cfg, val) (mpp_cfg_set_s32)(info, cfg, val)
-#define MPP_CFG_GET_S32(info, cfg, val) (mpp_cfg_get_s32)(info, cfg, (RK_S32 *)(val))
-#define MPP_CFG_SET_U32(info, cfg, val) (mpp_cfg_set_u32)(info, cfg, val)
-#define MPP_CFG_GET_U32(info, cfg, val) (mpp_cfg_get_u32)(info, cfg, (RK_U32 *)(val))
-#define MPP_CFG_SET_S64(info, cfg, val) (mpp_cfg_set_s64)(info, cfg, val)
-#define MPP_CFG_GET_S64(info, cfg, val) (mpp_cfg_get_s64)(info, cfg, (RK_S64 *)(val))
-#define MPP_CFG_SET_U64(info, cfg, val) (mpp_cfg_set_u64)(info, cfg, val)
-#define MPP_CFG_GET_U64(info, cfg, val) (mpp_cfg_get_u64)(info, cfg, (RK_U64 *)(val))
-#define MPP_CFG_SET_St(info, cfg, val)  (mpp_cfg_set_st )(info, cfg, val)
-#define MPP_CFG_GET_St(info, cfg, val)  (mpp_cfg_get_st )(info, cfg, (void *)(val))
-#define MPP_CFG_SET_Ptr(info, cfg, val) (mpp_cfg_set_ptr)(info, cfg, val)
-#define MPP_CFG_GET_Ptr(info, cfg, val) (mpp_cfg_get_ptr)(info, cfg, (void **)(val))
+#include "mpp_internal.h"
+#include "kmpp_obj_impl.h"
 
 /* header size 128 byte */
 typedef struct MppCfgInfoHead_t {
@@ -79,16 +21,27 @@ typedef struct MppCfgInfoHead_t {
 extern "C" {
 #endif
 
-const char *strof_cfg_type(CfgType type);
+#define MPP_CFG_SET_s32(entry, cfg, val) (kmpp_obj_impl_set_s32)(entry, cfg, val)
+#define MPP_CFG_GET_s32(entry, cfg, val) (kmpp_obj_impl_get_s32)(entry, cfg, (RK_S32 *)(val))
+#define MPP_CFG_SET_u32(entry, cfg, val) (kmpp_obj_impl_set_u32)(entry, cfg, val)
+#define MPP_CFG_GET_u32(entry, cfg, val) (kmpp_obj_impl_get_u32)(entry, cfg, (RK_U32 *)(val))
+#define MPP_CFG_SET_s64(entry, cfg, val) (kmpp_obj_impl_set_s64)(entry, cfg, val)
+#define MPP_CFG_GET_s64(entry, cfg, val) (kmpp_obj_impl_get_s64)(entry, cfg, (RK_S64 *)(val))
+#define MPP_CFG_SET_u64(entry, cfg, val) (kmpp_obj_impl_set_u64)(entry, cfg, val)
+#define MPP_CFG_GET_u64(entry, cfg, val) (kmpp_obj_impl_get_u64)(entry, cfg, (RK_U64 *)(val))
+#define MPP_CFG_SET_st(entry, cfg, val)  (kmpp_obj_impl_set_st)(entry, cfg, val)
+#define MPP_CFG_GET_st(entry, cfg, val)  (kmpp_obj_impl_get_st)(entry, cfg, (void *)(val))
+#define MPP_CFG_SET_ptr(entry, cfg, val) (kmpp_obj_impl_set_ptr)(entry, cfg, val)
+#define MPP_CFG_GET_ptr(entry, cfg, val) (kmpp_obj_impl_get_ptr)(entry, cfg, (void **)(val))
 
-#define CHECK_CFG_INFO(node, name, type) \
-    check_cfg_info(node, name, type, __FUNCTION__)
+#define CHECK_CFG_ENTRY(node, name, type) \
+    check_cfg_entry(node, name, type, __FUNCTION__)
 
-MPP_RET check_cfg_info(MppCfgInfo *node, const char *name, CfgType type,
-                       const char *func);
+MPP_RET check_cfg_entry(KmppEntry *node, const char *name, ElemType type,
+                        const char *func);
 
 #ifdef  __cplusplus
 }
 #endif
 
-#endif /*__MPP_CFG_H__*/
+#endif /* MPP_CFG_H */

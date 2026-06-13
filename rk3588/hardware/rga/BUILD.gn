@@ -1,31 +1,79 @@
-# Copyright (C) 2021 HiHope Open Source Organization .
+# Copyright (C) 2026 Rockchip Electronics Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#     http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
-# limitations under the License.
+# limitations under the License
 
 import("//build/ohos.gni")
-import("//build/ohos/ndk/ndk.gni")
+ohos_shared_library("rk_rga") {
+  sources = [
+    "core/GrallocOps.cpp",
+    "core/NormalRga.cpp",
+    "core/NormalRgaApi.cpp",
+    "core/RgaApi.cpp",
+    "core/RgaUtils.cpp",
+    "core/RgaUtils_symbol.cpp",
+    "core/RockchipRga.cpp",
+    "core/rga_gralloc.cpp",
+    "core/rga_sync.cpp",
+    "core/utils/android_utils/src/android_utils.cpp",
+    "core/utils/drm_utils/src/drm_utils.cpp",
+    "core/utils/utils.cpp",
+    "im2d_api/src/im2d.cpp",
+    "im2d_api/src/im2d_context.cpp",
+    "im2d_api/src/im2d_debugger.cpp",
+    "im2d_api/src/im2d_impl.cpp",
+    "im2d_api/src/im2d_job.cpp",
+    "im2d_api/src/im2d_log.cpp",
+  ]
 
-ohos_prebuilt_shared_library("librga") {
-  source = "lib64/librga.z.so"
+  include_dirs = [
+    ".",
+    "core",
+    "core/3rdparty/android_hal",
+    "core/3rdparty/libdrm/include/drm",
+    "core/adapter",
+    "core/hardware",
+    "core/utils",
+    "hardware/libhardware/modules/gralloc",
+    "im2d_api",
+    "include",
+    "system/core/libion/kernel-headers",
+    "system/core/liblog/includeNDROID_NDK_REVISION_REGEX",
+  ]
+
+  defines = [
+    "LINUX",
+    "NDEBUG",
+    "UN_NEED_GL",
+  ]
+
+  cflags_cc = [
+    "-O2",
+    "-O3",
+    "-Wno-missing-braces",
+    "-Wno-unused-function",
+    "-Wno-unused-variable",
+    "-fPIC",
+    "-fdata-sections",
+    "-ffunction-sections",
+    "-fno-exceptions",
+    "-fno-rtti",
+    "-pthread",
+    "-std=c++11",
+  ]
+
+  external_deps = [ "hilog:libhilog" ]
   innerapi_tags = [ "passthrough_indirect" ]
   install_images = [ chipset_base_dir ]
-  subsystem_name = "rockchip_rk3588"
+
   part_name = "rockchip_rk3588"
   install_enable = true
-}
-
-group("rga") {
-  deps = [
-    ":librga",
-    # "librga:librga",
-  ]
 }

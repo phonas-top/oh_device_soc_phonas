@@ -185,7 +185,7 @@ int32_t HdiDisplay::PrepareDisplayLayers(bool *needFlushFb)
     // get the change layers
     for (auto &layer : layers) {
         if (layer->GetDeviceSelect() != layer->GetCompositionType()) {
-            DISPLAY_LOGD("layer change");
+            DISPLAY_LOGD("layer change to %{public}d", layer->GetDeviceSelect());
             layer->SetLayerCompositionType(layer->GetDeviceSelect());
         }
         mChangeLayers.push_back(layer);
@@ -224,7 +224,6 @@ HdiLayer *HdiDisplay::GetHdiLayer(uint32_t id)
 VsyncCallBack::VsyncCallBack(VBlankCallback cb, void *data, uint32_t displayId) : mVBlankCb(cb),
     mData(data), mPipe(displayId)
 {
-    DISPLAY_LOGD("VsyncCallBack %{public}p", cb);
 }
 
 void VsyncCallBack::Vsync(unsigned int sequence, uint64_t ns)

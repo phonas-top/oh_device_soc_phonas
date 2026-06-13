@@ -18,8 +18,10 @@ ohos_shared_library("libcodec_oem_interface") {
   include_dirs = [
     "include",
     "//drivers/peripheral/codec/interfaces/include",
-    "//device/soc/opc/rk3588/hardware/mpp/include",
+    "//device/soc/opc/rk3588/hardware/mpp/inc",
+    "//device/soc/opc/rk3588/hardware/mpp/osal/inc",
     "//device/soc/opc/rk3588/hardware/rga/include",
+    "//device/soc/opc/rk3588/hardware/rga/im2d_api",
   ]
   sources = [
     "src/hdi_mpp.c",
@@ -29,7 +31,7 @@ ohos_shared_library("libcodec_oem_interface") {
   ]
 
   deps = [
-    "//device/soc/opc/rk3588/hardware/rga:librga",
+    "//device/soc/opc/rk3588/hardware/rga:rk_rga",
   ]
 
   cflags_c = [
@@ -59,7 +61,7 @@ ohos_shared_library("libcodec_oem_interface") {
   part_name = "rockchip_rk3588"
 }
 
-group("codec_oem_interface") {
+group("rk_codec") {
   deps = [
     ":libcodec_oem_interface",
     "jpeg:libjpeg_vdi_impl",

@@ -26,7 +26,7 @@ config("libmali-g610-ohos") {
 }
 
 ohos_prebuilt_shared_library("mali-g610-ohos") {
-  source = "lib64/libmali-g610-ohos.so"
+  source = "lib64/libmali-valhall-g610-g7p0-vulkan-ohos.so"
 
   # decoupling system.img and vendor.img
   install_images = [ chipset_base_dir ]
@@ -49,7 +49,6 @@ ohos_prebuilt_shared_library("firmware") {
   source = "firmware/mali_csffw.bin"
   module_install_dir = "lib/firmware/"
   install_images = [ system_base_dir ]
-  subsystem_name = "rockchip_rk3588"
   part_name = "rockchip_rk3588"
   install_enable = true
 }
@@ -57,8 +56,7 @@ ohos_prebuilt_shared_library("firmware") {
 ohos_prebuilt_shared_library("firmware_g25p0") {
   source = "firmware/g25p0-00eac0.mali_csffw.bin"
   module_install_dir = "lib/firmware/"
-  install_images = [ system_base_dir ]
-  subsystem_name = "rockchip_rk3588"
+  install_images = [ system_base_dir, updater_base_dir ]
   part_name = "rockchip_rk3588"
   install_enable = true
 }
