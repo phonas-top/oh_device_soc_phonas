@@ -1232,7 +1232,6 @@ OMX_ERRORTYPE ConvertOmxHevcLevel2HalHevcLevel(
 }
 
 static const char* g_libVpu[] = {
-    "libvpu.z.so",
     "librockchip_vpu.z.so",
     "librk_vpuapi.so"
 };

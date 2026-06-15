@@ -12,7 +12,7 @@
 # limitations under the License
 
 import("//build/ohos.gni")
-ohos_shared_library("rk_rga") {
+ohos_shared_library("librga") {
   sources = [
     "core/GrallocOps.cpp",
     "core/NormalRga.cpp",

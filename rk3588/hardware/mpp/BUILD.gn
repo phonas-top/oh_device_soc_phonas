@@ -12,7 +12,7 @@
 # limitations under the License
 
 import("//build/ohos.gni")
-ohos_shared_library("libmpp") {
+ohos_shared_library("librockchip_mpp") {
   sources = [
     "kmpp/base/kmpp_buffer.c",
     "kmpp/base/kmpp_frame.c",
@@ -451,7 +451,7 @@ ohos_shared_library("libmpp") {
   install_enable = true
 }
 
-ohos_shared_library("libvpu") {
+ohos_shared_library("librockchip_vpu") {
   sources = [
     "mpp/legacy/rk_list.cpp",
     "mpp/legacy/vpu_api.cpp",
@@ -556,7 +556,7 @@ ohos_shared_library("libvpu") {
     "-fvisibility=default",
   ]
 
-  deps = [ ":libmpp" ]
+  deps = [ ":librockchip_mpp" ]
   external_deps = [ "hilog:libhilog" ]
   innerapi_tags = [ "passthrough_indirect" ]
   install_images = [ chipset_base_dir ]
@@ -587,7 +587,7 @@ ohos_executable("mpi_dec_test") {
     "mpp/inc",
   ]
 
-  deps = [ ":libmpp" ]
+  deps = [ ":librockchip_mpp" ]
   external_deps = [ "hilog:libhilog" ]
   install_images = [ chipset_base_dir ]
 
@@ -618,7 +618,7 @@ ohos_executable("mpi_enc_test") {
     "mpp/inc",
   ]
 
-  deps = [ ":libmpp" ]
+  deps = [ ":librockchip_mpp" ]
   external_deps = [ "hilog:libhilog" ]
   install_images = [ chipset_base_dir ]
 
@@ -628,8 +628,8 @@ ohos_executable("mpi_enc_test") {
 
 group("rk_mpp") {
   deps = [
-    ":libmpp",
-    ":libvpu",
+    ":librockchip_mpp",
+    ":librockchip_vpu",
     ":mpi_dec_test",
     ":mpi_enc_test",
   ]

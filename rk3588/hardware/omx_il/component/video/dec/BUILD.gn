@@ -79,7 +79,7 @@ ohos_shared_library("libomxvpu_dec") {
     "//device/soc/opc/rk3588/hardware/omx_il/component/common:RkOMX_Basecomponent",
     "//device/soc/opc/rk3588/hardware/omx_il/component/common:libRkOMX_Resourcemanager",
     "//device/soc/opc/rk3588/hardware/omx_il/osal:RkOMX_OSAL",
-    "//device/soc/opc/rk3588/hardware/rga:rk_rga",
+    "//device/soc/opc/rk3588/hardware/rga:librga",
   ]
   external_deps = [
     "c_utils:utils",

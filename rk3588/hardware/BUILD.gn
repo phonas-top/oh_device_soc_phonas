@@ -23,6 +23,6 @@ group("hardware_group") {
     "mpp:rk_mpp",
     "codec:rk_codec",
     "omx_il:rk_omx",
-    "rga:rk_rga",
+    "rga:librga",
   ]
 }

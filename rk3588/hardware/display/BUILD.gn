@@ -175,7 +175,7 @@ ohos_shared_library("display_composer_vendor") {
 
   deps = [
     ":libdisplay_buffer_vdi_impl",
-    "//device/soc/opc/rk3588/hardware/rga:rk_rga",
+    "//device/soc/opc/rk3588/hardware/rga:librga",
     "//third_party/libdrm:libdrm",
   ]
 
@@ -216,7 +216,7 @@ ohos_shared_library("display_gfx") {
   output_name = "display_gfx"
   cflags = [ "-Wno-macro-redefined" ]
 
-  deps = [ "//device/soc/opc/rk3588/hardware/rga:rk_rga" ]
+  deps = [ "//device/soc/opc/rk3588/hardware/rga:librga" ]
 
   external_deps = [
     "c_utils:utils",

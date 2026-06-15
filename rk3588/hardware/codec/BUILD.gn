@@ -31,7 +31,7 @@ ohos_shared_library("libcodec_oem_interface") {
   ]
 
   deps = [
-    "//device/soc/opc/rk3588/hardware/rga:rk_rga",
+    "//device/soc/opc/rk3588/hardware/rga:librga",
   ]
 
   cflags_c = [
