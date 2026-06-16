@@ -56,7 +56,7 @@ ohos_prebuilt_shared_library("firmware") {
 ohos_prebuilt_shared_library("firmware_g25p0") {
   source = "firmware/g25p0-00eac0.mali_csffw.bin"
   module_install_dir = "lib/firmware/"
-  install_images = [ system_base_dir, updater_base_dir ]
+  install_images = [ system_base_dir ]
   part_name = "rockchip_rk3588"
   install_enable = true
 }
