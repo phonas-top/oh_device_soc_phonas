@@ -15,8 +15,13 @@
 
 #include "display_layer.h"
 #include <errno.h>
+#include <fcntl.h>
+#include <linux/fb.h>
 #include <stdio.h>
+#include <stdint.h>
+#include <stdlib.h>
 #include <unistd.h>
+#include <sys/ioctl.h>
 #include <sys/mman.h>
 #include <securec.h>
 #include "hdf_log.h"
@@ -25,10 +30,11 @@
 #define DEV_ID             0
 #define LAYER_ID           0
 #define FB_PATH            "/dev/fb0"
-#define DISP_WIDTH         1024
-#define DISP_HEIGHT        600
+#define DISP_WIDTH         320
+#define DISP_HEIGHT        240
 #define BITS_PER_PIXEL     32
 #define BITS_TO_BYTE       8
+#define RGBA_BYTES_PER_PIXEL 4
 
 struct LayerPrivate {
     int32_t  fd;
@@ -39,6 +45,10 @@ struct LayerPrivate {
     uint32_t fbSize;
     void     *layerAddr;
     PixelFormat pixFmt;
+    uint32_t fbBpp;
+    uint32_t fbPitch;
+    uint32_t fbMapSize;
+    struct fb_var_screeninfo fbVar;
 };
 
 static struct LayerPrivate *GetLayerInstance(void)
@@ -70,17 +80,136 @@ static int32_t DeinitDisplay(uint32_t devId)
     return DISPLAY_SUCCESS;
 }
 
-static void SetBackground(void)
+static uint32_t SafeFrameSize(uint32_t pitch, uint32_t height)
 {
-    struct LayerPrivate *priv = GetLayerInstance();
-    uint32_t i;
-    uint32_t j;
-    uint32_t *framebuffer = (uint32_t *)priv->fbAddr;
-    for (j = 0; j < priv->height; j++) {
-        for (i = 0; i < priv->width; i++) {
-            framebuffer[i + j * priv->width] = 0xFF00FF00;; // Blue background
-        }
+    uint64_t size = (uint64_t)pitch * height;
+
+    if (size > UINT32_MAX) {
+        return 0;
     }
+    return (uint32_t)size;
+}
+
+static void ClearFb(struct LayerPrivate *priv)
+{
+    if (priv->fbAddr == NULL || priv->fbMapSize == 0) {
+        return;
+    }
+
+    (void)memset_s(priv->fbAddr, priv->fbMapSize, 0x00, priv->fbMapSize);
+}
+
+static int32_t InitFbInfo(struct LayerPrivate *priv)
+{
+    struct fb_var_screeninfo var;
+    struct fb_fix_screeninfo fix;
+    uint32_t minFbSize;
+
+    priv->fbBpp = BITS_PER_PIXEL;
+    priv->fbPitch = priv->pitch;
+    priv->fbMapSize = priv->fbSize;
+    (void)memset_s(&priv->fbVar, sizeof(priv->fbVar), 0, sizeof(priv->fbVar));
+
+    if (ioctl(priv->fd, FBIOGET_VSCREENINFO, &var) < 0) {
+        HDF_LOGE("%s: FBIOGET_VSCREENINFO failed, fallback to 32bpp, errno: %d", __func__, errno);
+        return DISPLAY_SUCCESS;
+    }
+    if (ioctl(priv->fd, FBIOGET_FSCREENINFO, &fix) < 0) {
+        HDF_LOGE("%s: FBIOGET_FSCREENINFO failed, fallback to 32bpp, errno: %d", __func__, errno);
+        return DISPLAY_SUCCESS;
+    }
+
+    if (var.bits_per_pixel != 16 && var.bits_per_pixel != 32) {
+        HDF_LOGE("%s: unsupported fb bpp %u", __func__, var.bits_per_pixel);
+        return DISPLAY_NOT_SUPPORT;
+    }
+
+    priv->fbPitch = fix.line_length;
+    if (priv->fbPitch == 0) {
+        priv->fbPitch = priv->width * var.bits_per_pixel / BITS_TO_BYTE;
+    }
+
+    minFbSize = SafeFrameSize(priv->fbPitch, priv->height);
+    if (minFbSize == 0) {
+        HDF_LOGE("%s: invalid fb frame size", __func__);
+        return DISPLAY_FAILURE;
+    }
+
+    priv->fbMapSize = fix.smem_len;
+    if (priv->fbMapSize == 0) {
+        priv->fbMapSize = minFbSize;
+    }
+    if (priv->fbMapSize < minFbSize) {
+        HDF_LOGE("%s: fb size too small, mapSize = %u, need = %u", __func__, priv->fbMapSize, minFbSize);
+        return DISPLAY_FAILURE;
+    }
+
+    priv->fbBpp = var.bits_per_pixel;
+    priv->fbVar = var;
+    HDF_LOGI("%s: fb bpp = %u, fbPitch = %u, fbMapSize = %u, rgba = %u:%u %u:%u %u:%u %u:%u",
+        __func__, priv->fbBpp, priv->fbPitch, priv->fbMapSize,
+        var.red.offset, var.red.length, var.green.offset, var.green.length,
+        var.blue.offset, var.blue.length, var.transp.offset, var.transp.length);
+    return DISPLAY_SUCCESS;
+}
+
+static uint32_t ColorToFbField(uint32_t value, const struct fb_bitfield *field)
+{
+    if (field->length == 0) {
+        return 0;
+    }
+    if (field->length >= 8) {
+        return value << field->offset;
+    }
+    return (value >> (8 - field->length)) << field->offset;
+}
+
+static uint16_t Rgba8888ToFb16(const uint8_t *color, const struct fb_var_screeninfo *var)
+{
+    uint32_t red = color[0];
+    uint32_t green = color[1];
+    uint32_t blue = color[2];
+
+    return (uint16_t)(ColorToFbField(red, &var->red) |
+        ColorToFbField(green, &var->green) |
+        ColorToFbField(blue, &var->blue));
+}
+
+static int32_t FlushRgb565(struct LayerPrivate *priv, const LayerBuffer *buffer)
+{
+    const uint8_t *srcLine = (const uint8_t *)buffer->data.virAddr;
+    uint8_t *dstLine = (uint8_t *)priv->fbAddr;
+
+    for (uint32_t y = 0; y < priv->height; y++) {
+        const uint8_t *src = srcLine;
+        uint16_t *dst = (uint16_t *)dstLine;
+
+        for (uint32_t x = 0; x < priv->width; x++) {
+            dst[x] = Rgba8888ToFb16(&src[x * RGBA_BYTES_PER_PIXEL], &priv->fbVar);
+        }
+
+        srcLine += buffer->pitch;
+        dstLine += priv->fbPitch;
+    }
+    return DISPLAY_SUCCESS;
+}
+
+static int32_t FlushMemcpy(struct LayerPrivate *priv, const LayerBuffer *buffer)
+{
+    uint8_t *dstLine = (uint8_t *)priv->fbAddr;
+    const uint8_t *srcLine = (const uint8_t *)buffer->data.virAddr;
+    uint32_t lineSize = priv->width * BITS_PER_PIXEL / BITS_TO_BYTE;
+
+    for (uint32_t y = 0; y < priv->height; y++) {
+        int32_t ret = memcpy_s(dstLine, priv->fbPitch, srcLine, lineSize);
+        if (ret != EOK) {
+            HDF_LOGE("%s: memcpy_s fail, ret %d", __func__, ret);
+            return ret;
+        }
+        srcLine += buffer->pitch;
+        dstLine += priv->fbPitch;
+    }
+    return DISPLAY_SUCCESS;
 }
 
 static int32_t CreateLayer(uint32_t devId, const LayerInfo *layerInfo, uint32_t *layerId)
@@ -93,24 +222,45 @@ static int32_t CreateLayer(uint32_t devId, const LayerInfo *layerInfo, uint32_t 
         HDF_LOGE("%s: devId invalid", __func__);
         return DISPLAY_FAILURE;
     }
+    if (layerInfo->width <= 0 || layerInfo->height <= 0) {
+        HDF_LOGE("%s: invalid layer size %d x %d", __func__, layerInfo->width, layerInfo->height);
+        return DISPLAY_FAILURE;
+    }
+    int32_t ret;
     struct LayerPrivate *priv = GetLayerInstance();
+    priv->width = (uint32_t)layerInfo->width;
+    priv->height = (uint32_t)layerInfo->height;
+    priv->pitch = priv->width * BITS_PER_PIXEL / BITS_TO_BYTE;
+    priv->fbSize = SafeFrameSize(priv->pitch, priv->height);
+    if (priv->fbSize == 0) {
+        HDF_LOGE("%s: invalid layer frame size", __func__);
+        return DISPLAY_FAILURE;
+    }
+
     priv->fd = open(FB_PATH, O_RDWR, 0);
     if (priv->fd < 0) {
         HDF_LOGE("%s: open fb dev failed", __func__);
         return DISPLAY_FD_ERR;
     }
-    priv->pitch = layerInfo->width * BITS_PER_PIXEL / BITS_TO_BYTE;
-    priv->fbSize = ((priv->pitch * priv->height) + 0xfff) & (~0xfff);
-    priv->fbAddr = (void *)mmap(NULL, priv->fbSize, PROT_READ | PROT_WRITE, MAP_SHARED, priv->fd, 0);
-    if (priv->fbAddr == NULL) {
+
+    ret = InitFbInfo(priv);
+    if (ret != DISPLAY_SUCCESS) {
+        close(priv->fd);
+        priv->fd = -1;
+        return ret;
+    }
+
+    priv->fbAddr = (void *)mmap(NULL, priv->fbMapSize, PROT_READ | PROT_WRITE, MAP_SHARED, priv->fd, 0);
+    if (priv->fbAddr == MAP_FAILED) {
         HDF_LOGE("%s: mmap fb address failure, errno: %d", __func__, errno);
         close(priv->fd);
         priv->fd = -1;
-        priv->pitch = 0;
-        priv->fbSize = 0;
+        priv->fbAddr = NULL;
+        priv->fbPitch = 0;
+        priv->fbMapSize = 0;
         return DISPLAY_FAILURE;
     }
-    SetBackground();
+    ClearFb(priv);
     *layerId = LAYER_ID;
     HDF_LOGI("%s: open layer success", __func__);
     return DISPLAY_SUCCESS;
@@ -127,17 +277,22 @@ static int32_t CloseLayer(uint32_t devId, uint32_t layerId)
         return DISPLAY_FAILURE;
     }
     struct LayerPrivate *priv = GetLayerInstance();
-    if (priv->fd >= 0) {
-        close(priv->fd);
-    }
     if (priv->layerAddr != NULL) {
         free(priv->layerAddr);
         priv->layerAddr = NULL;
     }
     if (priv->fbAddr != NULL) {
-        munmap(priv->fbAddr, priv->fbSize);
+        munmap(priv->fbAddr, priv->fbMapSize);
+        priv->fbAddr = NULL;
+    }
+    if (priv->fd >= 0) {
+        close(priv->fd);
     }
     priv->fd = -1;
+    priv->pitch = 0;
+    priv->fbSize = 0;
+    priv->fbPitch = 0;
+    priv->fbMapSize = 0;
     return DISPLAY_SUCCESS;
 }
 
@@ -175,13 +330,34 @@ static int32_t Flush(uint32_t devId, uint32_t layerId, LayerBuffer *buffer)
         HDF_LOGE("%s: buffer is null", __func__);
         return DISPLAY_FAILURE;
     }
+    if (buffer->data.virAddr == NULL) {
+        HDF_LOGE("%s: buffer address is null", __func__);
+        return DISPLAY_NULL_PTR;
+    }
 
     /*HDF_LOGD("%s: width = %d, height = %d, pixFormat = %d, pitch = %d", __func__, buffer->width,
         buffer->height, buffer->pixFormat, buffer->pitch);*/
     struct LayerPrivate *priv = GetLayerInstance();
-    ret = memcpy_s(priv->fbAddr, priv->fbSize, buffer->data.virAddr, priv->fbSize);
-    if (ret != EOK) {
-        HDF_LOGE("%s: memcpy_s fail, ret %d", __func__, ret);
+    if (priv->fbAddr == NULL) {
+        HDF_LOGE("%s: framebuffer address is null", __func__);
+        return DISPLAY_FAILURE;
+    }
+    if ((uint32_t)buffer->width != priv->width || (uint32_t)buffer->height != priv->height) {
+        HDF_LOGE("%s: buffer size mismatch, buffer = %d x %d, layer = %u x %u",
+            __func__, buffer->width, buffer->height, priv->width, priv->height);
+        return DISPLAY_FAILURE;
+    }
+
+    if (priv->fbBpp == 16) {
+        ret = FlushRgb565(priv, buffer);
+    } else if (priv->fbBpp == 32) {
+        ret = FlushMemcpy(priv, buffer);
+    } else {
+        HDF_LOGE("%s: unsupported fb bpp %u", __func__, priv->fbBpp);
+        return DISPLAY_NOT_SUPPORT;
+    }
+    if (ret != DISPLAY_SUCCESS) {
+        HDF_LOGE("%s: flush failed, ret %d", __func__, ret);
         return ret;
     }
     return DISPLAY_SUCCESS;
